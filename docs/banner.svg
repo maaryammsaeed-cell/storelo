@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="Storelo — fashion commerce platform">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FAF3EA"/>
+      <stop offset="0.55" stop-color="#F3E6DC"/>
+      <stop offset="1" stop-color="#EAD6D9"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9D174D"/>
+      <stop offset="1" stop-color="#C08457"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="400" fill="url(#bg)"/>
+  <circle cx="1010" cy="70" r="240" fill="#E3D0C9" opacity="0.5"/>
+  <circle cx="1140" cy="370" r="200" fill="#EAD6D9" opacity="0.65"/>
+  <rect x="40" y="40" width="1120" height="320" rx="26" fill="none" stroke="#831843" stroke-opacity="0.14"/>
+
+  <text x="92" y="178" font-family="Georgia, 'Times New Roman', serif" font-size="92" letter-spacing="16" fill="#831843">STORELO</text>
+  <line x1="96" y1="216" x2="430" y2="216" stroke="url(#line)" stroke-width="2"/>
+  <text x="96" y="258" font-family="Arial, Helvetica, sans-serif" font-size="19" letter-spacing="6" fill="#7C4A5E">FASHION  ·  COMMERCE  ·  ADMIN</text>
+  <text x="96" y="298" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#9D6B82">A full-stack storefront with a complete operations dashboard.</text>
+
+  <g opacity="0.92">
+    <rect x="812" y="128" width="112" height="158" rx="14" fill="#831843"/>
+    <rect x="852" y="106" width="112" height="158" rx="14" fill="#A24A63"/>
+    <rect x="892" y="84" width="112" height="158" rx="14" fill="#C08457"/>
+    <rect x="932" y="62" width="112" height="158" rx="14" fill="#D9B08C"/>
+  </g>
+</svg>
