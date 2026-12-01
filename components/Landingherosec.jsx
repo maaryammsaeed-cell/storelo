@@ -1,199 +1,423 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, Star, ShieldCheck } from "lucide-react";
-import Link from "next/link";
+import React, { useState, useRef } from "react";
 
-export default function HeroSection() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.1,
-      },
-    },
+const SPOTLIGHT_DATA = {
+  Style: {
+    tag: "STORELO • SILHOUETTES",
+    title: "Modern Tailoring",
+    subtitle: "Architectural lines & timeless poise",
+    accent: "#C5A880",
+  },
+  Elegance: {
+    tag: "STORELO • HERITAGE",
+    title: "Quiet Luxury",
+    subtitle: "Crafted in limited seasonal editions",
+    accent: "#8C6D53",
+  },
+  dresses: {
+    tag: "01 / STORELO COLLECTION",
+    title: "Silk & Linen Dresses",
+    subtitle: "42 New Arrivals • From $180",
+    accent: "#B08D6A",
+  },
+  shoes: {
+    tag: "02 / STORELO COLLECTION",
+    title: "Sculpted Heels & Flats",
+    subtitle: "Italian Calfskin • From $240",
+    accent: "#9E7B5B",
+  },
+  bags: {
+    tag: "03 / STORELO COLLECTION",
+    title: "STORELO Signature Bags",
+    subtitle: "Hand-stitched Hardware • From $320",
+    accent: "#7A5C43",
+  },
+};
+
+export default function StoreloHero() {
+  const heroRef = useRef(null);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0, active: false });
+  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
+  const [activeKeyword, setActiveKeyword] = useState(null);
+  const [rippleTrigger, setRippleTrigger] = useState(0);
+  const [editorialMode, setEditorialMode] = useState(false);
+
+  // Magnetic button offsets
+  const [primaryBtnOffset, setPrimaryBtnOffset] = useState({ x: 0, y: 0 });
+  const [secondaryBtnOffset, setSecondaryBtnOffset] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (e) => {
+    if (!heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    setMousePos({ x, y, active: true });
+
+    // 3D Perspective Tilt Calculation for Center Typography
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateY = ((x - centerX) / centerX) * 7; // max 7deg tilt
+    const rotateX = -((y - centerY) / centerY) * 7;
+    setTilt({ rotateX, rotateY });
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 35 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
-    },
+  const handleMouseLeave = () => {
+    setMousePos((prev) => ({ ...prev, active: false }));
+    setTilt({ rotateX: 0, rotateY: 0 });
+    setActiveKeyword(null);
+  };
+
+  // Magnetic pull effect for buttons
+  const handleButtonMove = (e, setter) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const offsetX = (e.clientX - (rect.left + rect.width / 2)) * 0.28;
+    const offsetY = (e.clientY - (rect.top + rect.height / 2)) * 0.28;
+    setter({ x: offsetX, y: offsetY });
+  };
+
+  const renderKineticWord = (word, wordIndex, isItalic = false, spotlightKey = null) => {
+    return (
+      <span
+        key={`${word}-${wordIndex}`}
+        onMouseEnter={() => spotlightKey && setActiveKeyword(spotlightKey)}
+        onMouseLeave={() => spotlightKey && setActiveKeyword(null)}
+        onClick={() => {
+          setRippleTrigger((prev) => prev + 1);
+          if (spotlightKey) setActiveKeyword(spotlightKey);
+        }}
+        className={`inline-block cursor-pointer select-none transition-colors duration-300 ${
+          isItalic ? "italic font-normal text-[#8C6D53]" : "font-medium text-[#3B2E26]"
+        } ${
+          spotlightKey
+            ? "underline decoration-[#C5A880]/60 decoration-1 underline-offset-8 hover:decoration-[#3B2E26]"
+            : ""
+        }`}
+      >
+        {word.split("").map((char, charIdx) => {
+          const delay = (wordIndex * 4 + charIdx) * 35;
+          return (
+            <span
+              key={`${charIdx}-${rippleTrigger}`}
+              style={{
+                animationDelay: `${delay}ms`,
+              }}
+              className={`inline-block transition-all duration-300 ease-out hover:-translate-y-3.5 hover:scale-115 hover:rotate-6 hover:text-[#9E7B5B] ${
+                rippleTrigger > 0 ? "animate-wave" : "animate-entry"
+              } ${editorialMode ? "tracking-[0.14em]" : ""}`}
+            >
+              {char}
+            </span>
+          );
+        })}
+      </span>
+    );
   };
 
   return (
     <section
-      id="home"
-      className="relative w-full min-h-[85vh] bg-[#F3EADF] overflow-hidden flex items-center py-12"
+      ref={heroRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative min-h-[85vh] w-full overflow-hidden bg-[#F5EFE6] text-[#3B2E26] flex flex-col items-center justify-center selection:bg-[#3B2E26] selection:text-[#F5EFE6]"
+      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", perspective: "1000px" }}
     >
-      {/* Animated Background Glowing Orbs */}
-      <motion.div
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.3, 0.5, 0.3],
+      {/* Google Fonts & Custom Keyframe Animations */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+
+        .font-serif-editorial {
+          font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        @keyframes waveRipple {
+          0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+          35% { transform: translateY(-18px) scale(1.12) rotate(-4deg); color: #8C6D53; }
+          70% { transform: translateY(4px) scale(0.98) rotate(2deg); }
+        }
+
+        .animate-wave {
+          animation: waveRipple 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes charEntrance {
+          0% { opacity: 0; transform: translateY(24px) rotateX(-40deg); }
+          100% { opacity: 1; transform: translateY(0) rotateX(0deg); }
+        }
+
+        .animate-entry {
+          animation: charEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes slowSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+
+        @keyframes reverseSpin {
+          from { transform: rotate(360deg); }
+          to { transform: rotate(0deg); }
+        }
+
+        .animate-slow-spin {
+          animation: slowSpin 28s linear infinite;
+        }
+
+        .animate-reverse-spin {
+          animation: reverseSpin 20s linear infinite;
+        }
+
+        @keyframes shimmerSweep {
+          0% { transform: translateX(-120%) skewX(-20deg); }
+          100% { transform: translateX(220%) skewX(-20deg); }
+        }
+
+        .btn-shimmer {
+          animation: shimmerSweep 2.6s infinite ease-in-out;
+        }
+
+        @keyframes floatOrb {
+          0%, 100% { transform: translateY(0px) scale(1); }
+          50% { transform: translateY(-14px) scale(1.06); }
+        }
+
+        .animate-orb {
+          animation: floatOrb 6s ease-in-out infinite;
+        }
+
+        @keyframes popCard {
+          0% { opacity: 0; transform: translateY(10px) scale(0.94); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-pop-card {
+          animation: popCard 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+      `}</style>
+
+      {/* Interactive Ambient Cursor Glow */}
+      <div
+        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+        style={{
+          opacity: mousePos.active ? 1 : 0.45,
+          background: `radial-gradient(580px circle at ${mousePos.x}px ${mousePos.y}px, rgba(197, 168, 128, 0.28), transparent 70%)`,
         }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute -top-20 -left-20 w-[450px] h-[450px] rounded-full bg-[#EAD6D9]/50 blur-3xl"
       />
-      <motion.div
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.2, 0.4, 0.2],
+
+      {/* Floating Decorative Ambient Orbs */}
+      <div className="pointer-events-none absolute top-16 left-12 h-32 w-32 rounded-full bg-[#C5A880]/15 blur-2xl animate-orb" />
+      <div
+        className="pointer-events-none absolute bottom-16 right-16 h-40 w-40 rounded-full bg-[#8C6D53]/15 blur-2xl animate-orb"
+        style={{ animationDelay: "2.5s" }}
+      />
+
+      {/* Subtle Editorial Grid Background */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.04]"
+        style={{
+          backgroundImage:
+            "linear-gradient(#3B2E26 1px, transparent 1px), linear-gradient(90deg, #3B2E26 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
         }}
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        className="pointer-events-none absolute -bottom-20 right-0 w-[400px] h-[400px] rounded-full bg-[#E3D0C9]/50 blur-3xl"
       />
 
-      <div className="max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
-        
-        {/* Left Content Column */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="lg:col-span-6 space-y-6"
-        >
-          {/* Animated Pill Badge */}
-          <motion.div variants={itemVariants}>
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 backdrop-blur-md border border-[#E5D5D0] text-xs font-semibold tracking-widest uppercase text-[#6D4C52] shadow-sm"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#A86B74] animate-spin" style={{ animationDuration: '4s' }} />
-              <span>New Season • 2026 Luxury Edit</span>
-            </motion.div>
-          </motion.div>
-
-          {/* Editorial Main Heading with Fade Animation */}
-          <motion.h1
-            variants={itemVariants}
-            className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.12] text-[#2C2523] tracking-tight"
-          >
-            Style That Speaks, <br />
-            <motion.span
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.5, duration: 0.8 }}
-              className="italic font-normal text-[#836c50] inline-block"
-            >
-              Elegance
-            </motion.span>{" "}
-            That Lasts.
-          </motion.h1>
-
-          {/* Subtitle */}
-          <motion.p
-            variants={itemVariants}
-            className="text-base sm:text-lg text-[#5C534F] max-w-lg leading-relaxed"
-          >
-            Discover the perfect blend of fashion and elegance with our curated collection of premium dresses, shoes, and signature bags. Express your unique style effortlessly.
-          </motion.p>
-
-          {/* Interactive CTA Buttons */}
-          <motion.div
-            variants={itemVariants}
-            className="pt-2 flex flex-wrap items-center gap-4"
-          >
-            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-              <Link
-                href="#products"
-                className="group inline-flex items-center gap-2.5 bg-[#3D362D] hover:bg-[#2A251F] text-white px-8 py-4 rounded-full text-sm font-medium tracking-wide transition-all duration-300 shadow-lg hover:shadow-xl"
-              >
-                <span>Explore Collection</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
-              </Link>
-            </motion.div>
-
-            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-              <Link
-                href="#services"
-                className="inline-flex items-center gap-2 px-7 py-4 rounded-full text-sm font-medium text-[#3D362D] border border-[#D4C5BE] bg-white/40 hover:bg-white/80 backdrop-blur-md transition-all duration-300"
-              >
-                <span>Our Services</span>
-              </Link>
-            </motion.div>
-          </motion.div>
-
-          {/* Trust Indicators */}
-          <motion.div variants={itemVariants} className="pt-4 flex items-center gap-6 text-xs text-[#7A6F6B]">
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-[#A86B74]" />
-              <span>100% Original Quality</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Star className="w-4 h-4 text-[#A86B74] fill-[#A86B74]" />
-              <span>Loved by Fashionistas</span>
-            </div>
-          </motion.div>
-        </motion.div>
-
-        {/* Right Visual Column with Floating Badges */}
-        <div className="lg:col-span-6 relative">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-            className="relative rounded-3xl overflow-hidden shadow-2xl border-2 border-white/80 aspect-[4/3] lg:aspect-[5/4] group"
-          >
-            {/* Dynamic Slow Zoom Image Animation */}
-            <motion.img
-              src="/images/hero/hero-main.jpg"
-              alt="MEEM Luxury Fashion"
-              initial={{ scale: 1.1 }}
-              animate={{ scale: 1 }}
-              transition={{
-                duration: 9,
-                repeat: Infinity,
-                repeatType: "reverse",
-                ease: "easeInOut",
-              }}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-            />
-
-            {/* Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
-          </motion.div>
-
-          {/* Floating Glassmorphism Badge 1 (Bottom Left) */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: [0, -10, 0] }}
-            transition={{
-              opacity: { duration: 0.8, delay: 0.5 },
-              y: { duration: 4, repeat: Infinity, ease: "easeInOut" },
-            }}
-            className="absolute -bottom-6 -left-6 sm:flex items-center gap-3.5 bg-white/90 backdrop-blur-xl border border-white px-5 py-4 rounded-2xl shadow-xl z-20 hidden"
-          >
-            <div className="w-11 h-11 rounded-full bg-[#F5E6E8] flex items-center justify-center text-[#A86B74] font-serif font-bold text-lg shadow-inner">
-              M
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#2C2523]">MEEM Signature</p>
-              <p className="text-[11px] text-[#7A6F6B]">Exclusive Trendsetters</p>
-            </div>
-          </motion.div>
-
-          {/* Floating Glassmorphism Badge 2 (Top Right) */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: [1, 1.05, 1] }}
-            transition={{
-              opacity: { duration: 0.8, delay: 0.7 },
-              scale: { duration: 5, repeat: Infinity, ease: "easeInOut" },
-            }}
-            className="absolute -top-4 -right-4 sm:flex items-center gap-2 bg-white/90 backdrop-blur-xl border border-white px-4 py-2.5 rounded-full shadow-lg z-20 hidden"
-          >
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-semibold text-[#2C2523]">Trending Now</span>
-          </motion.div>
-
+      {/* Top-Right Floating Controls inside Hero */}
+      <div className="absolute top-6 right-6 z-20 flex items-center gap-2.5 md:right-12">
+        <div className="hidden sm:flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-md px-3.5 py-1.5 text-xs font-medium text-[#3B2E26] border border-[#3B2E26]/10 shadow-sm">
+          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
+          Trending Now
         </div>
 
+        <button
+          type="button"
+          onClick={() => {
+            setEditorialMode(!editorialMode);
+            setRippleTrigger((prev) => prev + 1);
+          }}
+          className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-300 border active:scale-95 ${
+            editorialMode
+              ? "bg-[#3B2E26] text-[#F5EFE6] border-[#3B2E26] shadow-md"
+              : "bg-white/80 text-[#3B2E26] border-[#3B2E26]/15 hover:bg-white hover:shadow-sm"
+          }`}
+        >
+          {editorialMode ? "✦ Editorial Expanded" : "✦ Kinetic Mode"}
+        </button>
+      </div>
+
+      {/* Custom Magnetic Cursor Follower Pill */}
+      {mousePos.active && activeKeyword && (
+        <div
+          className="pointer-events-none absolute z-50 hidden md:flex items-center gap-2 rounded-full bg-[#3B2E26] px-4 py-1.5 text-[11px] font-medium tracking-[0.2em] text-[#F5EFE6] shadow-xl transition-transform duration-75"
+          style={{
+            left: `${mousePos.x + 18}px`,
+            top: `${mousePos.y + 18}px`,
+          }}
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#C5A880] animate-ping" />
+          STORELO • {activeKeyword.toUpperCase()}
+        </div>
+      )}
+
+      {/* Main Centered Hero Content with 3D Interactive Tilt */}
+      <div
+        className="relative z-10 mx-auto flex max-w-5xl flex-col items-center justify-center px-6 py-16 text-center transition-transform duration-200 ease-out"
+        style={{
+          transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
+          transformStyle: "preserve-3d",
+        }}
+      >
+        {/* Dual Counter-Rotating Luxury Crests Behind Text */}
+        <div className="pointer-events-none absolute opacity-15">
+          <svg className="h-[380px] w-[380px] md:h-[520px] md:w-[520px] animate-slow-spin" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="92" fill="none" stroke="#3B2E26" strokeWidth="0.6" strokeDasharray="3 6" />
+          </svg>
+        </div>
+        <div className="pointer-events-none absolute opacity-15">
+          <svg className="h-[290px] w-[290px] md:h-[390px] md:w-[390px] animate-reverse-spin" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="85" fill="none" stroke="#8C6D53" strokeWidth="0.5" strokeDasharray="1 8" />
+          </svg>
+        </div>
+
+        {/* Season Badge */}
+        <div className="mb-7 inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-[#5C4B40] shadow-sm border border-[#3B2E26]/10 transition-transform duration-300 hover:scale-105">
+          <span className="animate-spin" style={{ animationDuration: "8s" }}>✦</span>
+          STORELO • 2026 LUXURY EDIT
+        </div>
+
+        {/* Interactive 3D Center Headline */}
+        <h1 className="font-serif-editorial text-5xl sm:text-6xl md:text-7xl lg:text-[84px] leading-[1.08] tracking-tight">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 md:gap-x-6">
+            {renderKineticWord("Style", 0, false, "Style")}
+            {renderKineticWord("That", 1, false)}
+            {renderKineticWord("Speaks,", 2, false)}
+          </div>
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-4 md:gap-x-6">
+            {renderKineticWord("Elegance", 3, true, "Elegance")}
+            {renderKineticWord("That", 4, false)}
+            {renderKineticWord("Lasts.", 5, false)}
+          </div>
+        </h1>
+
+        {/* Interactive Subtitle */}
+        <p className="mt-7 max-w-2xl text-base sm:text-lg leading-relaxed text-[#6E5D52]">
+          Discover the perfect blend of fashion and elegance with our curated collection of premium{" "}
+          <button
+            type="button"
+            onMouseEnter={() => setActiveKeyword("dresses")}
+            onClick={() => setActiveKeyword("dresses")}
+            className="font-semibold text-[#3B2E26] underline decoration-[#C5A880] decoration-2 underline-offset-4 hover:text-[#8C6D53] hover:-translate-y-0.5 inline-block transition-all"
+          >
+            dresses
+          </button>
+          ,{" "}
+          <button
+            type="button"
+            onMouseEnter={() => setActiveKeyword("shoes")}
+            onClick={() => setActiveKeyword("shoes")}
+            className="font-semibold text-[#3B2E26] underline decoration-[#C5A880] decoration-2 underline-offset-4 hover:text-[#8C6D53] hover:-translate-y-0.5 inline-block transition-all"
+          >
+            shoes
+          </button>
+          , and{" "}
+          <button
+            type="button"
+            onMouseEnter={() => setActiveKeyword("bags")}
+            onClick={() => setActiveKeyword("bags")}
+            className="font-semibold text-[#3B2E26] underline decoration-[#C5A880] decoration-2 underline-offset-4 hover:text-[#8C6D53] hover:-translate-y-0.5 inline-block transition-all"
+          >
+            signature bags
+          </button>
+          . Express your unique style effortlessly.
+        </p>
+
+        {/* Live Floating Spotlight Card */}
+        <div className="mt-6 h-16 flex items-center justify-center">
+          {activeKeyword && SPOTLIGHT_DATA[activeKeyword] ? (
+            <div
+              key={activeKeyword}
+              className="animate-pop-card flex items-center gap-4 rounded-2xl bg-white/95 backdrop-blur-md px-5 py-2.5 shadow-lg border border-[#3B2E26]/10"
+            >
+              <div
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-xs font-bold text-white shadow-inner"
+                style={{ backgroundColor: SPOTLIGHT_DATA[activeKeyword].accent }}
+              >
+                S
+              </div>
+              <div className="text-left">
+                <p className="text-[10px] font-semibold tracking-[0.18em] text-[#8C6D53]">
+                  {SPOTLIGHT_DATA[activeKeyword].tag}
+                </p>
+                <p className="text-sm font-semibold text-[#3B2E26]">
+                  {SPOTLIGHT_DATA[activeKeyword].title}{" "}
+                  <span className="font-normal text-[#6E5D52]">
+                    — {SPOTLIGHT_DATA[activeKeyword].subtitle}
+                  </span>
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs tracking-[0.15em] uppercase text-[#8C6D53]/80 animate-pulse">
+              Hover or click any word above to interact
+            </p>
+          )}
+        </div>
+
+        {/* Center Magnetic & Animated CTA Buttons */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+          {/* Primary Button: Magnetic Pull + Shimmer Sweep + Arrow Slide */}
+          <button
+            type="button"
+            onMouseMove={(e) => handleButtonMove(e, setPrimaryBtnOffset)}
+            onMouseLeave={() => setPrimaryBtnOffset({ x: 0, y: 0 })}
+            onClick={() => setRippleTrigger((prev) => prev + 1)}
+            style={{
+              transform: `translate(${primaryBtnOffset.x}px, ${primaryBtnOffset.y}px)`,
+            }}
+            className="group relative overflow-hidden inline-flex items-center gap-2.5 rounded-full bg-[#3B2E26] px-8 py-4 text-sm font-medium text-[#F5EFE6] shadow-lg shadow-[#3B2E26]/20 transition-all duration-200 ease-out hover:scale-105 hover:shadow-xl hover:bg-[#2A201A] active:scale-95"
+          >
+            {/* Light Shimmer Effect */}
+            <span className="btn-shimmer pointer-events-none absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+            <span className="relative z-10">Explore Collection</span>
+            <span className="relative z-10 inline-block transition-transform duration-300 group-hover:translate-x-2 group-hover:scale-125">
+              →
+            </span>
+          </button>
+
+          {/* Secondary Button: Magnetic Pull + Liquid Fill Hover */}
+          <button
+            type="button"
+            onMouseMove={(e) => handleButtonMove(e, setSecondaryBtnOffset)}
+            onMouseLeave={() => setSecondaryBtnOffset({ x: 0, y: 0 })}
+            style={{
+              transform: `translate(${secondaryBtnOffset.x}px, ${secondaryBtnOffset.y}px)`,
+            }}
+            className="group relative overflow-hidden rounded-full bg-white/85 px-8 py-4 text-sm font-medium text-[#3B2E26] border border-[#3B2E26]/20 transition-all duration-200 ease-out hover:scale-105 hover:border-[#3B2E26] hover:text-[#F5EFE6] hover:shadow-md active:scale-95"
+          >
+            {/* Sliding Fill Layer */}
+            <span className="absolute inset-0 translate-y-full bg-[#3B2E26] transition-transform duration-300 ease-out group-hover:translate-y-0" />
+            <span className="relative z-10 flex items-center gap-2">
+              <span>Our Services</span>
+              <span className="text-xs opacity-70 transition-transform duration-300 group-hover:rotate-45">↗</span>
+            </span>
+          </button>
+        </div>
+
+        {/* Bottom Trust & STORELO Signature Strip */}
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-6 text-xs text-[#6E5D52]">
+          <span className="flex items-center gap-1.5 transition-transform hover:scale-105">
+            <span className="text-[#3B2E26]">✓</span> 100% Original Quality
+          </span>
+          <span className="flex items-center gap-1.5 transition-transform hover:scale-105">
+            <span className="text-[#8C6D53]">★</span> Loved by Fashionistas
+          </span>
+          <span className="flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1 border border-[#3B2E26]/10 font-medium text-[#3B2E26] shadow-sm transition-transform hover:scale-105">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#3B2E26] text-[10px] font-bold text-[#F5EFE6]">
+              S
+            </span>
+            STORELO Signature • Exclusive Trendsetters
+          </span>
+        </div>
       </div>
     </section>
   );

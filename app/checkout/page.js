@@ -10,6 +10,15 @@ export default function CheckoutPage() {
   const { items, clearCart, removeFromCart } = useCart();
   const currency = useCurrency();
 
+  const [touched, setTouched] = useState({
+    name: false,
+    email: false,
+    phone: false,
+    address: false,
+    city: false,
+    state: false,
+  });
+
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -19,7 +28,14 @@ export default function CheckoutPage() {
     city: "",
     state: "",
   });
-
+  const [liveStatus, setLiveStatus] = useState({
+    name: { checking: false, error: "", success: "" },
+    email: { checking: false, error: "", success: "" },
+    phone: { checking: false, error: "", success: "" },
+    address: { checking: false, error: "", success: "" },
+    city: { checking: false, error: "", success: "" },
+    state: { checking: false, error: "", success: "" },
+  });
   const [payment, setPayment] = useState("cod");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -27,6 +43,8 @@ export default function CheckoutPage() {
   const checkoutKeyRef = useRef(null);
   const submittingRef = useRef(false);
   const reserveOnceRef = useRef(false);
+  const [addresses, setAddresses] = useState([]);
+  const [selectedAddressId, setSelectedAddressId] = useState("");
 
   const [expiresAt, setExpiresAt] = useState(null);
   const [secondsLeft, setSecondsLeft] = useState(null);
@@ -77,62 +95,100 @@ export default function CheckoutPage() {
   const grandTotal = checkoutTotal + shipping;
   const expired = secondsLeft === 0;
 
+  function validateField(name, value) {
+    const text = value.trim();
+    switch (name) {
+      case "name":
+        if (!text) return "Full name is required.";
+        if (text.length < 3) return "Name must be at least 3 characters.";
+        if (!/^[a-zA-Z\s]+$/.test(text)) return "Name can only contain letters.";
+        return "";
+      case "email":
+        if (!text) return "Email is required.";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return "Please enter a valid email.";
+        return "";
+      case "phone":
+        if (!text) return "Phone number is required.";
+        if (!/^\+?[0-9\s\-()]{10,15}$/.test(text)) return "Enter a valid phone number.";
+        return "";
+      case "address":
+        if (!text) return "Street address is required.";
+        if (text.length < 5) return "Please enter a complete address.";
+        return "";
+      case "city":
+        if (!text) return "City is required.";
+        if (text.length < 2) return "Enter a valid city name.";
+        return "";
+      case "state":
+        if (!text) return "State / Province is required.";
+        return "";
+      default:
+        return "";
+    }
+  }
+
   function change(event) {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
+    setTouched((current) => ({ ...current, [name]: true }));
   }
 
+  function handleBlur(event) {
+    const { name } = event.target;
+    setTouched((current) => ({ ...current, [name]: true }));
+  }
+
+  function selectAddress(address) {
+    setSelectedAddressId(String(address._id || address.id || ""));
+    setForm((current) => ({
+      ...current,
+      name: address.fullName || current.name,
+      phone: address.phone || current.phone,
+      address: address.street || "",
+      apartment: address.line2 || "",
+      city: address.city || "",
+      state: address.state || "",
+    }));
+  }
+
+  function useNewAddress() {
+    setSelectedAddressId("new");
+    setForm((current) => ({
+      ...current,
+      address: "",
+      apartment: "",
+      city: "",
+      state: "",
+    }));
+  }
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
 
-    if (!form.name.trim()) {
-      setError("Please enter your full name.");
+    setTouched({
+      name: true,
+      email: true,
+      phone: true,
+      address: true,
+      city: true,
+      state: true,
+    });
+    const hasAnyLiveError = Object.values(liveStatus).some((s) => Boolean(s.error));
+    const isAnyChecking = Object.values(liveStatus).some((s) => s.checking);
+
+    if (hasAnyLiveError || isAnyChecking) {
+      setError("Please fix the highlighted errors before placing order.");
       return;
     }
+    const fieldNames = ["name", "email", "phone", "address", "city", "state"];
+    const firstError = fieldNames
+      .map((name) => validateField(name, form[name]))
+      .find(Boolean);
 
-    if (!form.email.trim()) {
-      setError("Please enter your email.");
+    if (firstError) {
+      setError(firstError);
       return;
     }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-
-    if (!form.phone.trim()) {
-      setError("Please enter your phone number.");
-      return;
-    }
-
-    if (!form.address.trim()) {
-      setError("Please enter your delivery address.");
-      return;
-    }
-
-    if (!form.city.trim()) {
-      setError("Please enter your city.");
-      return;
-    }
-
-    if (!form.state.trim()) {
-      setError("Please enter your state or province.");
-      return;
-    }
-
-    if (lineItems.length === 0) {
-      setError("Your cart is empty.");
-      return;
-    }
-
-    if (expired) {
-      setError(
-        "Stock reservation expired. Please refresh the page and try again."
-      );
-      return;
-    }
-
     // Double-submit guard (validation ke baad, taake error par stuck na ho)
     if (submittingRef.current) return;
     submittingRef.current = true;
@@ -161,6 +217,7 @@ export default function CheckoutPage() {
           paymentMethod: payment,
           buyNowItem: buyNow ? buyNowItem : null,
           selectedProductIds: hasSelection ? selectedProductIds : null,
+          addressId: selectedAddressId,
         }),
       });
 
@@ -175,16 +232,16 @@ export default function CheckoutPage() {
       setOrder(data);
 
       if (buyNow) {
-        await removeFromCart(buyNowItem.productId).catch(() => {});
+        await removeFromCart(buyNowItem.productId).catch(() => { });
         sessionStorage.removeItem("buyNowItem");
       } else if (hasSelection) {
         // Ek ek kar ke hatao — parallel DELETE se JSON file conflict ho sakta hai
         for (const id of selectedProductIds) {
-          await removeFromCart(id).catch(() => {});
+          await removeFromCart(id).catch(() => { });
         }
         sessionStorage.removeItem("checkoutItems");
       } else {
-        await clearCart().catch(() => {});
+        await clearCart().catch(() => { });
       }
     } catch (err) {
       setError(
@@ -234,22 +291,77 @@ export default function CheckoutPage() {
 
   // 5 minute ka countdown
   useEffect(() => {
-    if (!expiresAt) return;
+    let alive = true;
+    (async () => {
+      const [pRes, aRes] = await Promise.all([
+        fetch("/api/account/profile", { cache: "no-store" }),
+        fetch("/api/account/address", { cache: "no-store" }),
+      ]);
+      const p = pRes.ok ? await pRes.json() : null;
+      const a = aRes.ok ? await aRes.json() : null;
+      if (!alive) return;
 
-    const update = () => {
-      setSecondsLeft(
-        Math.max(
-          0,
-          Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000)
-        )
-      );
+      const c = p?.customer;
+      if (c) {
+        setForm((cur) => ({
+          ...cur,
+          name: cur.name || [c.name?.firstname, c.name?.lastname].filter(Boolean).join(" "),
+          email: c.email || cur.email,
+          phone: cur.phone || c.phone || "",
+        }));
+      }
+
+      const rows = a?.addresses || [];
+      if (rows.length) {
+        setAddresses(rows);
+        selectAddress(rows.find((x) => x.isDefault) || rows[0]);
+      }
+    })().catch(() => { });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    const fields = ["name", "email", "phone", "address", "city", "state"];
+
+    const timers = fields.map((field) => {
+      const val = form[field]?.trim();
+      if (!touched[field] || !val) return null;
+
+      setLiveStatus((prev) => ({
+        ...prev,
+        [field]: { checking: true, error: "", success: "" },
+      }));
+
+      return setTimeout(async () => {
+        try {
+          const res = await fetch("/api/checkout/validate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ field, value: val }),
+          });
+          const data = await res.json();
+
+          setLiveStatus((prev) => ({
+            ...prev,
+            [field]: {
+              checking: false,
+              error: data.valid ? "" : data.error,
+              success: data.valid ? data.success : "",
+            },
+          }));
+        } catch {
+          setLiveStatus((prev) => ({
+            ...prev,
+            [field]: { checking: false, error: "", success: "" },
+          }));
+        }
+      }, 500);
+    });
+
+    return () => {
+      timers.forEach((t) => t && clearTimeout(t));
     };
-
-    update();
-    const id = setInterval(update, 1000);
-    return () => clearInterval(id);
-  }, [expiresAt]);
-
+  }, [form.name, form.email, form.phone, form.address, form.city, form.state, touched]);
   // ---------- Success ----------
   if (order) {
     return (
@@ -371,18 +483,17 @@ export default function CheckoutPage() {
         <div className="mt-5 flex flex-col items-center gap-2">
           {secondsLeft !== null ? (
             <p
-              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] ${
-                expired
-                  ? "bg-[#fdf2f0] text-[#b3453b]"
-                  : "bg-[#eef6ef] text-[#2f6b3f]"
-              }`}
+              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] ${expired
+                ? "bg-[#fdf2f0] text-[#b3453b]"
+                : "bg-[#eef6ef] text-[#2f6b3f]"
+                }`}
             >
               <ClockIcon className="h-3.5 w-3.5" />
               {expired
                 ? "Stock reservation expired. Please refresh the page and try again."
                 : `Stock reserved for ${Math.floor(
-                    secondsLeft / 60
-                  )}:${String(secondsLeft % 60).padStart(2, "0")}`}
+                  secondsLeft / 60
+                )}:${String(secondsLeft % 60).padStart(2, "0")}`}
             </p>
           ) : null}
 
@@ -413,17 +524,21 @@ export default function CheckoutPage() {
               text="We will use this email to send you order updates."
               icon={<UserIcon />}
             />
-
-            <div className="mt-4">
-              <Field
-                label="Email Address *"
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={change}
-                placeholder="you@example.com"
-              />
-            </div>
+            <Field
+              label="Full Name *"
+              name="name"
+              value={form.name}
+              onChange={change}
+              onBlur={handleBlur}
+              error={touched.name ? (liveStatus.name.error || validateField("name", form.name)) : ""}
+              success={
+                liveStatus.name.checking
+                  ? "Checking..."
+                  : touched.name && !liveStatus.name.error && liveStatus.name.success
+                    ? liveStatus.name.success
+                    : ""
+              }
+            />
 
             <Divider />
 
@@ -434,62 +549,141 @@ export default function CheckoutPage() {
               text="Enter the address where you want your order to be delivered."
               icon={<TruckIcon />}
             />
+            {addresses.length > 0 ? (
+              <div className="mb-5">
+                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8b8679]">
+                  Saved Addresses
+                </p>
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Field
-                label="Full Name *"
-                name="name"
-                value={form.name}
-                onChange={change}
-                placeholder="Your name"
-              />
+                <div className="mt-3 space-y-2.5">
+                  {addresses.map((a) => {
+                    const id = String(a._id || a.id);
+                    const active = selectedAddressId === id;
 
-              <Field
-                label="Phone Number *"
-                name="phone"
-                value={form.phone}
-                onChange={change}
-                placeholder="+92 300 0000000"
-              />
+                    return (
+                      <button
+                        type="button"
+                        key={id}
+                        onClick={() => selectAddress(a)}
+                        className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition ${active
+                          ? "border-[#2f4a34] bg-[#f3f7f3]"
+                          : "border-[#e7e3da] bg-white hover:border-[#c9c3b6]"
+                          }`}
+                      >
+                        <span
+                          className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border ${active ? "border-[#2f4a34]" : "border-[#c9c3b6]"
+                            }`}
+                        >
+                          {active ? (
+                            <span className="h-2 w-2 rounded-full bg-[#2f4a34]" />
+                          ) : null}
+                        </span>
 
-              <div className="sm:col-span-2">
-                <Field
-                  label="Street Address *"
-                  name="address"
-                  value={form.address}
-                  onChange={change}
-                  placeholder="House, street, area..."
-                />
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-semibold text-[#1f2119]">
+                              {a.label || "Home"}
+                            </span>
+                            {a.isDefault ? (
+                              <span className="rounded-full bg-[#eef6ef] px-2 py-0.5 text-[10px] font-medium text-[#2f6b3f]">
+                                Default
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="mt-1 block text-[11px] text-[#6b675e]">
+                            {[a.street, a.line2].filter(Boolean).join(", ")}
+                          </span>
+                          <span className="block text-[11px] text-[#8b8679]">
+                            {[a.city, a.state, a.postalCode].filter(Boolean).join(", ")}
+                            {a.phone ? ` · ${a.phone}` : ""}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+
+                  <Link href="/account/addresses"
+                    className={`flex w-full items-center gap-2 rounded-xl border border-dashed p-3 text-left text-[11px] transition ${selectedAddressId === "new"
+                      ? "border-[#2f4a34] bg-[#f3f7f3] text-[#1f2119]"
+                      : "border-[#d8d3c7] text-[#8b8679] hover:border-[#c9c3b6]"
+                      }`}
+                  >
+                    + Use a new address
+                  </Link>
+                </div>
               </div>
+            ) : null}
+            <Field
+              label="Full Name *"
+              name="name"
+              value={form.name}
+              onChange={change}
+              onBlur={handleBlur}
+              error={touched.name ? (liveStatus.name.error || validateField("name", form.name)) : ""}
+              success={liveStatus.name.checking ? "Checking..." : (touched.name && !liveStatus.name.error && liveStatus.name.success ?
+                liveStatus.name.success : "")}
+            />
 
-              <div className="sm:col-span-2">
-                <Field
-                  label="Apartment, suite, etc. (optional)"
-                  name="apartment"
-                  value={form.apartment}
-                  onChange={change}
-                  placeholder="Near Park"
-                />
-              </div>
+            {/* Email */}
+            <Field
+              label="Email Address *"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={change}
+              onBlur={handleBlur}
+              error={touched.email ? (liveStatus.email.error || validateField("email", form.email)) : ""}
+              success={liveStatus.email.checking ? "Checking..." : (touched.email && !liveStatus.email.error && liveStatus.email.success ?
+                liveStatus.email.success : "")}
+            />
 
-              <Field
-                label="City *"
-                name="city"
-                value={form.city}
-                onChange={change}
-                placeholder="Lahore"
-              />
+            {/* Phone */}
+            <Field
+              label="Phone Number *"
+              name="phone"
+              value={form.phone}
+              onChange={change}
+              onBlur={handleBlur}
+              error={touched.phone ? (liveStatus.phone.error || validateField("phone", form.phone)) : ""}
+              success={liveStatus.phone.checking ? "Checking..." : (touched.phone && !liveStatus.phone.error && liveStatus.phone.success ?
+                liveStatus.phone.success : "")}
+            />
 
-              <Field
-                label="State / Province *"
-                name="state"
-                value={form.state}
-                onChange={change}
-                placeholder="Punjab"
-              />
-            </div>
+            {/* Street Address */}
+            <Field
+              label="Street Address *"
+              name="address"
+              value={form.address}
+              onChange={change}
+              onBlur={handleBlur}
+              error={touched.address ? (liveStatus.address.error || validateField("address", form.address)) : ""}
+              success={liveStatus.address.checking ? "Checking..." : (touched.address && !liveStatus.address.error && liveStatus.address.success ?
+                liveStatus.address.success : "")}
+            />
 
-            <Divider />
+            {/* City */}
+            <Field
+              label="City *"
+              name="city"
+              value={form.city}
+              onChange={change}
+              onBlur={handleBlur}
+              error={touched.city ? (liveStatus.city.error || validateField("city", form.city)) : ""}
+              success={liveStatus.city.checking ? "Checking..." : (touched.city && !liveStatus.city.error && liveStatus.city.success ?
+                liveStatus.city.success : "")}
+            />
+
+            {/* State */}
+            <Field
+              label="State / Province *"
+              name="state"
+              value={form.state}
+              onChange={change}
+              onBlur={handleBlur}
+              error={touched.state ? (liveStatus.state.error || validateField("state", form.state)) : ""}
+              success={liveStatus.state.checking ? "Checking..." : (touched.state && !liveStatus.state.error && liveStatus.state.success ?
+                liveStatus.state.success : "")}
+            />
 
             {/* 3. Payment */}
             <SectionHeader
@@ -745,8 +939,8 @@ export default function CheckoutPage() {
             </li>
           ))}
         </ul>
-      </section>
-    </div>
+      </section >
+    </div >
   );
 }
 
@@ -772,13 +966,10 @@ function Divider() {
   return <div className="my-6 h-px bg-[#efece4]" />;
 }
 
-function Field({ label, name, value, onChange, placeholder, type = "text" }) {
+function Field({ label, name, value, onChange, onBlur, placeholder, type = "text", error, success, readOnly = false }) {
   return (
     <div>
-      <label
-        htmlFor={`checkout-${name}`}
-        className="mb-1.5 block text-xs font-medium text-[#55544a]"
-      >
+      <label htmlFor={`checkout-${name}`} className="mb-1.5 block text-xs font-medium text-[#55544a]">
         {label}
       </label>
       <input
@@ -787,12 +978,24 @@ function Field({ label, name, value, onChange, placeholder, type = "text" }) {
         name={name}
         value={value}
         onChange={onChange}
+        onBlur={onBlur}
         placeholder={placeholder}
-        className="w-full rounded-md border border-[#ddd7ca] bg-white px-3.5 py-2.5 text-sm text-[#1f2119] outline-none transition placeholder:text-[#b3ad9f] focus:border-[#3c3e2d] focus:ring-2 focus:ring-[#3c3e2d]/10"
+        readOnly={readOnly}
+        className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#1f2119] outline-none transition
+    ${readOnly ? "cursor-not-allowed bg-[#f7f5f0] text-[#8b8679]" : ""}
+    ${error
+            ? "border-red-400 ring-2 ring-red-100"
+            : success
+              ? "border-green-400 ring-2 ring-green-100"
+              : "border-[#e5dccf] focus:border-[#ae7189] focus:ring-2 focus:ring-[#ae7189]/20"
+          }`}
       />
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+      {!error && success ? <p className="mt-1 text-xs text-emerald-600">✓ {success}</p> : null}
     </div>
   );
 }
+
 
 function PaymentOption({
   value,
@@ -806,13 +1009,12 @@ function PaymentOption({
 }) {
   return (
     <label
-      className={`flex items-center gap-3 rounded-lg border px-3.5 py-3 transition ${
-        disabled
-          ? "cursor-not-allowed border-[#e7e3da] bg-[#fbfaf6] opacity-70"
-          : checked
-            ? "cursor-pointer border-[#3c3e2d] bg-[#f6f8f3]"
-            : "cursor-pointer border-[#e7e3da] bg-white hover:border-[#c9c2b2]"
-      }`}
+      className={`flex items-center gap-3 rounded-lg border px-3.5 py-3 transition ${disabled
+        ? "cursor-not-allowed border-[#e7e3da] bg-[#fbfaf6] opacity-70"
+        : checked
+          ? "cursor-pointer border-[#3c3e2d] bg-[#f6f8f3]"
+          : "cursor-pointer border-[#e7e3da] bg-white hover:border-[#c9c2b2]"
+        }`}
     >
       <input
         type="radio"

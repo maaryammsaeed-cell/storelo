@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { verifyToken } from "@/lib/auth";
 import { createOrder, listOrders } from "@/lib/repo/orders";
+import {
+  normalizeOrderStatus,
+  normalizePaymentStatus,
+} from "@/lib/orderStatus";
 
 async function getAdmin() {
   const cookieStore = await cookies();
@@ -27,7 +31,12 @@ export async function POST(request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await request.json();
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
 
   const customerName = String(body.customerName || body.customer?.name || "").trim();
   const customerEmail = String(body.customerEmail || body.customer?.email || "").trim().toLowerCase();
@@ -64,20 +73,34 @@ export async function POST(request) {
       itemsCount: Number(body.itemsCount || 1),
       itemsSummary: itemsSummary || "Standard Store Item",
       totalAmount: Number(body.totalAmount || 0),
-      status: body.status || "Processing",
-      paymentMethod: body.paymentMethod || "Credit Card",
-      paymentStatus: body.paymentStatus || "Paid",
+      status: normalizeOrderStatus(body.status),
+      // Admin manually order banata hai to customer ka koi checkout method nahi hota
+      paymentMethod: "Cash on Delivery",
+      paymentStatus: normalizePaymentStatus(body.paymentStatus),
       items: [],
     });
 
     return NextResponse.json(newOrder, { status: 201 });
   } catch (error) {
-    if (error.code === 11000) {
+    if (error?.code === 11000) {
       return NextResponse.json(
         { error: "Order number already exists. Please try again." },
         { status: 409 }
       );
     }
-    throw error;
+    if (error?.name === "ValidationError") {
+      const details = Object.values(error.errors || {})
+        .map((e) => e.message)
+        .join(" ");
+      return NextResponse.json(
+        { error: details || "Invalid order data" },
+        { status: 400 }
+      );
+    }
+    console.error("Failed to create order:", error);
+    return NextResponse.json(
+      { error: "Could not create order on the server." },
+      { status: 500 }
+    );
   }
 }

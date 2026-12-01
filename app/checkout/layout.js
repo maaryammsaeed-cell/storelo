@@ -1,5 +1,16 @@
-// Checkout ka apna layout — landing page jaisa cream strip, koi navbar nahi.
-export default function CheckoutLayout({ children }) {
+// app/checkout/layout.js
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { getCustomerSession } from "@/lib/customerAuth";
+
+export const instant = false;
+
+export default async function CheckoutLayout({ children }) {
+  await connection();
+
+  const customer = await getCustomerSession();
+  if (!customer) redirect("/checkout-gate");
+
   return (
     <div className="flex min-h-screen flex-col bg-[#fdfcf9]">
       {/* Upar wali patti — landing page ke hero cream color (#f7f2ea) se match */}

@@ -2,6 +2,11 @@
 
 import { useCurrency } from "@/lib/useCurrency";
 import { formatPrice } from "@/lib/format";
+import {
+  normalizeOrderStatus,
+  normalizePaymentMethod,
+  normalizePaymentStatus,
+} from "@/lib/orderStatus";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -92,9 +97,9 @@ export default function ManageOrdersPage() {
       itemsSummary: order.itemsSummary || "",
       itemsCount: String(order.itemsCount ?? 1),
       totalAmount: String(order.totalAmount ?? ""),
-      status: order.status || "Processing",
-      paymentMethod: order.paymentMethod || "Credit Card (Visa)",
-      paymentStatus: order.paymentStatus || "Paid",
+      status: normalizeOrderStatus(order.status, "Processing"),
+      paymentMethod: normalizePaymentMethod(order.paymentMethod, "Cash on Delivery"),
+      paymentStatus: normalizePaymentStatus(order.paymentStatus, "Pending"),
     });
     setFormError("");
     setFormOpen(true);
@@ -150,14 +155,26 @@ export default function ManageOrdersPage() {
           itemsCount: Number(form.itemsCount || 1),
           totalAmount: Number(form.totalAmount || 0),
           status: form.status,
-          paymentMethod: form.paymentMethod,
+          // paymentMethod nahi bhejte — yeh customer ke checkout se aata hai
           paymentStatus: form.paymentStatus,
         }),
       });
 
-      const data = await res.json();
+      // Khaali ya HTML body par res.json() "Unexpected end of JSON input"
+      // throw karta hai — pehle text padho, phir safely parse karo.
+      const text = await res.text();
+      let data = {};
+      if (text) {
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = {};
+        }
+      }
 
-      if (!res.ok) throw new Error(data.error || "Save failed");
+      if (!res.ok) {
+        throw new Error(data.error || `Save failed (HTTP ${res.status})`);
+      }
 
       await loadOrders();
       closeForm();
@@ -198,6 +215,12 @@ export default function ManageOrdersPage() {
         return "bg-blue-50 text-blue-700";
       case "Processing":
         return "bg-amber-50 text-amber-700";
+      case "Pending Payment":
+        return "bg-gray-100 text-gray-700";
+      case "Confirmed":
+        return "bg-purple-50 text-purple-700";
+      case "Ready for Delivery":
+        return "bg-teal-50 text-teal-700";
       case "Cancelled":
         return "bg-rose-50 text-rose-700";
       default:
@@ -346,8 +369,11 @@ export default function ManageOrdersPage() {
                 onChange={changeField}
                 className={inputClass}
               >
+                <option value="Pending Payment">Pending Payment</option>
                 <option value="Processing">Processing</option>
-                <option value="Shipped">Shipped</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Ready for Delivery">Ready for Delivery</option>
+                <option value="Shipped">Shipped (On the Way)</option>
                 <option value="Delivered">Delivered</option>
                 <option value="Cancelled">Cancelled</option>
               </select>
@@ -370,18 +396,24 @@ export default function ManageOrdersPage() {
               <label className="mb-1 block text-xs font-semibold text-[#7c4a5e]">
                 Payment Method
               </label>
-              <select
+              {/* Customer checkout par yeh method chunta hai — admin sirf dekh sakta hai */}
+              <input
+                type="text"
                 name="paymentMethod"
-                value={form.paymentMethod}
-                onChange={changeField}
-                className={inputClass}
-              >
-                <option value="Credit Card (Visa)">Credit Card (Visa)</option>
-                <option value="Credit Card (Mastercard)">Credit Card (Mastercard)</option>
-                <option value="Apple Pay">Apple Pay</option>
-                <option value="PayPal">PayPal</option>
-                <option value="Cash on Delivery">Cash on Delivery</option>
-              </select>
+                value={
+                  editingId
+                    ? form.paymentMethod || "Not selected"
+                    : "Cash on Delivery (default)"
+                }
+                readOnly
+                disabled
+                className={`${inputClass} cursor-not-allowed bg-pink-50/60 text-[#9d6b82]`}
+              />
+              <p className="mt-1 text-[11px] text-[#9d6b82]">
+                {editingId
+                  ? "Customer ne checkout par yeh method chuna tha — change nahi ho sakta."
+                  : "Manually banaye gaye order ke liye default method."}
+              </p>
             </div>
 
             <div>
@@ -394,8 +426,9 @@ export default function ManageOrdersPage() {
                 onChange={changeField}
                 className={inputClass}
               >
-                <option value="Paid">Paid</option>
                 <option value="Pending">Pending</option>
+                <option value="Paid">Paid</option>
+                <option value="Failed">Failed</option>
                 <option value="Refunded">Refunded</option>
               </select>
             </div>

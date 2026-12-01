@@ -24,7 +24,11 @@ export const metadata: Metadata = {
     "Storelo fashion store: dresses, shoes, bags aur everyday essentials. Apna style discover karo.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="en"

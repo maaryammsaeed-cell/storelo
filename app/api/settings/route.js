@@ -151,6 +151,108 @@ export async function PATCH(request) {
           cleanField(footer.buttonHref, 200) || "#products";
       }
     }
+    // Homepage promotional banners
+    if (body.banners !== undefined) {
+      if (!Array.isArray(body.banners)) {
+        return NextResponse.json(
+          { error: "Banners must be a list." },
+          { status: 400 }
+        );
+      }
+
+      const banners = [];
+
+      for (const banner of body.banners) {
+        const image = cleanField(banner?.image, 300);
+        if (!image) continue; // khali row skip
+
+        if (!image.startsWith("/uploads/") && !image.startsWith("/images/")) {
+          return NextResponse.json(
+            { error: "Invalid banner image path." },
+            { status: 400 }
+          );
+        }
+
+        const link = cleanField(banner?.link, 200) || "#products";
+        const isSafeLink =
+          link.startsWith("#") ||
+          (link.startsWith("/") && !link.startsWith("//")) ||
+          link.startsWith("http://") ||
+          link.startsWith("https://");
+
+        if (!isSafeLink) {
+          return NextResponse.json(
+            { error: "Banner link must be a relative path or http(s) URL." },
+            { status: 400 }
+          );
+        }
+
+        banners.push({
+          image,
+          title: cleanField(banner?.title, 80),
+          subtitle: cleanField(banner?.subtitle, 160),
+          link,
+          active: banner?.active !== false,
+        });
+      }
+
+      if (banners.length > 6) {
+        return NextResponse.json(
+          { error: "You can add up to 6 banners." },
+          { status: 400 }
+        );
+      }
+
+      update.banners = banners;
+    }
+    // Homepage split sections (image + text)
+    if (body.splits !== undefined) {
+      if (!Array.isArray(body.splits)) {
+        return NextResponse.json(
+          { error: "Splits must be a list." },
+          { status: 400 }
+        );
+      }
+
+      const splits = [];
+
+      for (const item of body.splits) {
+        const images = (Array.isArray(item?.images) ? item.images : [])
+          .map((img) => cleanField(img, 300))
+          .filter(Boolean);
+
+        const heading = cleanField(item?.heading, 120);
+        if (images.length === 0 && !heading) continue; // khali section skip
+
+        for (const img of images) {
+          if (!img.startsWith("/uploads/") && !img.startsWith("/images/")) {
+            return NextResponse.json(
+              { error: "Invalid split image path." },
+              { status: 400 }
+            );
+          }
+        }
+
+        splits.push({
+          heading,
+          text: cleanField(item?.text, 400),
+          buttonLabel: cleanField(item?.buttonLabel, 40) || "Shop Now",
+          buttonHref: cleanField(item?.buttonHref, 200) || "#products",
+          images,
+          active: item?.active !== false,
+        });
+      }
+
+      if (splits.length > 3) {
+        return NextResponse.json(
+          { error: "You can add up to 3 split sections." },
+          { status: 400 }
+        );
+      }
+
+      update.splits = splits;
+    }
+
 
     if (body.supportEmail !== undefined) {
       const supportEmail = String(body.supportEmail).trim().toLowerCase();

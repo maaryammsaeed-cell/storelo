@@ -46,7 +46,7 @@ const tabs = [
   },
   {
     label: "Orders&Account",
-    href: "/account",
+    href: "/account/orders",
     match: ["/account"],
     icon: (
       <>
@@ -63,9 +63,10 @@ function isActiveTab(pathname, tab) {
   );
 }
 
-export default function LandingTabBar() {
+export default function LandingTabBar({ customer = null }) {
   const pathname = usePathname();
   const { count } = useCart();
+  
 
   function handleTabClick(event, tab) {
     if (tab.href === "/#home" && pathname === "/") {
@@ -102,18 +103,24 @@ export default function LandingTabBar() {
                 ) : null}
 
                 <span className="relative">
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-[22px] w-[22px]"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    {tab.icon}
-                  </svg>
+                  {tab.href === "/account" && customer ? (
+                    <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-[#f2e7dc] text-[10px] font-semibold text-[#8b5e4a]">
+                      {customer.initials}
+                    </span>
+                  ) : (
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-[22px] w-[22px]"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      {tab.icon}
+                    </svg>
+                  )}
 
                   {tab.label === "Cart" && count > 0 ? (
                     <span className="absolute -right-2 -top-2 grid h-[16px] min-w-[16px] place-items-center rounded-full bg-[#b91c1c] px-1 text-[9px] font-semibold leading-none text-white">

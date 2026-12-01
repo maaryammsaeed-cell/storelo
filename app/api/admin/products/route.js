@@ -68,6 +68,10 @@ export async function POST(request) {
     allowBackorder: body.allowBackorder === true,
     preorderReleaseDate:
       status === "preorder" ? body.preorderReleaseDate || null : null,
+    showInHero: body.showInHero === true,
+    heroOrder: Number(body.heroOrder || 0),
+    showInNewIn: body.showInNewIn === true,
+    newInOrder: Number(body.newInOrder || 0),
   });
 
   return NextResponse.json(newProduct, { status: 201 });

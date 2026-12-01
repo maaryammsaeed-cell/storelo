@@ -11,15 +11,19 @@
     "migrate": "tsx scripts/migrate.ts",
     "verify:db": "tsx scripts/verify-migration.ts",
     "reconcile:customers": "node --env-file=.env.local scripts/reconcile-customers.mjs",
+    "reset:customers": "node --env-file=.env.local scripts/reset-customers.mjs",
     "fix:order-times": "node --env-file=.env.local scripts/fix-order-timestamps.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "framer-motion": "^14.13.0",
+    "framer-motion": "^14.14.0",
     "jose": "^6.2.13",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^1.72.0",
     "mongoose": "^9.11.3",
     "next": "16.4.2",
+    "nodemailer": "^10.6.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "recharts": "^3.10.1"

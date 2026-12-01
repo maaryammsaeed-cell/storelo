@@ -1,14 +1,16 @@
+import { connection } from "next/server";
 import MessagesSection from "@/components/MessagesSection";
-import LandingTabBar from "@/components/LandingTabBar";
 
-export default function MessagesPage() {
+export const instant = false;
+
+export default async function MessagesPage() {
+  await connection();
+
   return (
-    <div className="flex min-h-screen flex-col bg-white pb-24">
+    <div className="flex min-h-screen flex-col bg-white">
       <main className="flex-1">
         <MessagesSection />
       </main>
-
-      <LandingTabBar />
     </div>
   );
 }

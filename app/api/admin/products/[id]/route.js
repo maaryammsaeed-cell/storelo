@@ -78,6 +78,23 @@ export async function PATCH(request, ctx) {
     patch.description = String(body.description).trim();
   }
 
+  // Homepage hero section
+  if (body.showInHero !== undefined) {
+    patch.showInHero = body.showInHero === true;
+  }
+  if (body.heroOrder !== undefined) {
+    patch.heroOrder = Number(body.heroOrder) || 0;
+  }
+
+  // Homepage New In section
+  if (body.showInNewIn !== undefined) {
+    patch.showInNewIn = body.showInNewIn === true;
+  }
+  if (body.newInOrder !== undefined) {
+    patch.newInOrder = Number(body.newInOrder) || 0;
+  }
+
+
   if (Object.keys(patch).length === 0) {
     return NextResponse.json({ error: "No fields to update." }, { status: 400 });
   }

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/useCart";
 import { useCurrency } from "@/lib/useCurrency";
 import { formatPrice } from "@/lib/format";
+import ProductCard from "@/components/ProductCard";
 
 // NOTE: Shipping abhi fixed hai.
 // Baad me isay Settings se laana chahiye (hardcode nahi rehna chahiye).
@@ -14,13 +15,32 @@ const SHIPPING = 0;
 
 export default function CartPage() {
   const router = useRouter();
-  const { items, count, changeQuantity, removeFromCart, clearCart } =
-    useCart();
+  const { items, count, changeQuantity, removeFromCart, clearCart } = useCart();
   const currency = useCurrency();
 
   const [error, setError] = useState("");
+  const [allProducts, setAllProducts] = useState(null);
+
   // Jin items ko customer ne UNCHECK kiya (baaqi sab selected)
   const [excludedIds, setExcludedIds] = useState([]);
+
+  // Saare products load karo
+  useEffect(() => {
+    let alive = true;
+
+    fetch("/api/products")
+      .then((r) => r.json())
+      .then((d) => {
+        if (alive) setAllProducts(Array.isArray(d) ? d : []);
+      })
+      .catch(() => {
+        if (alive) setAllProducts([]);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const selectedItems = items.filter((item) => !excludedIds.includes(item.id));
 
@@ -40,6 +60,11 @@ export default function CartPage() {
   const allSelected =
     items.length > 0 && items.every((item) => !excludedIds.includes(item.id));
 
+  // Sirf selected items check karo — unchecked invalid item checkout na roke
+  const hasInvalidItem = selectedItems.some(
+    (item) => item.canAddToCart === false
+  );
+
   function toggleItem(id) {
     setExcludedIds((current) =>
       current.includes(id)
@@ -51,11 +76,6 @@ export default function CartPage() {
   function toggleAll() {
     setExcludedIds(allSelected ? items.map((item) => item.id) : []);
   }
-
-  // Sirf selected items check karo — unchk kiya hua invalid item checkout rok na de
-  const hasInvalidItem = selectedItems.some(
-    (item) => item.canAddToCart === false
-  );
 
   // Quantity badalne ka safe wrapper — API error pakarta hai
   async function handleQuantity(id, delta) {
@@ -96,6 +116,18 @@ export default function CartPage() {
         quantity: item.quantity,
       })
     );
+    router.push("/checkout");
+  }
+
+  function checkoutSelected() {
+    if (selectedItems.length === 0) return;
+
+    sessionStorage.setItem(
+      "checkoutItems",
+      JSON.stringify(selectedItems.map((item) => item.id))
+    );
+    // Purana buy-now item hatao, warna checkout sirf usi item ka summary dikhata hai
+    sessionStorage.removeItem("buyNowItem");
     router.push("/checkout");
   }
 
@@ -148,7 +180,6 @@ export default function CartPage() {
                         />
                       </th>
                       <th className="px-4 py-3">Product</th>
-    
                       <th className="px-4 py-3">Quantity</th>
                       <th className="px-4 py-3">Total</th>
                       <th className="px-4 py-3">Checkout</th>
@@ -203,8 +234,6 @@ export default function CartPage() {
                             </div>
                           </div>
                         </td>
-
-                    
 
                         <td className="px-4 py-4">
                           <QuantityStepper
@@ -287,9 +316,7 @@ export default function CartPage() {
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm text-[#1f2119]">
-                            {item.title}
-                          </p>
+                          <p className="text-sm text-[#1f2119]">{item.title}</p>
                           <button
                             type="button"
                             onClick={() => handleRemove(item.id)}
@@ -322,18 +349,19 @@ export default function CartPage() {
                             item={item}
                             changeQuantity={handleQuantity}
                           />
-                          <button
-                            type="button"
-                            onClick={() => checkoutItem(item)}
-                            disabled={item.canAddToCart === false}
-                            className="mt-3 w-full rounded-sm border border-[#1f2119] px-3 py-2 text-[10px] uppercase tracking-[0.12em] text-[#1f2119] transition hover:bg-[#1f2119] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            Checkout this item
-                          </button>
                           <p className="text-sm font-medium text-[#1f2119]">
                             {formatPrice(item.price * item.quantity, currency)}
                           </p>
                         </div>
+
+                        <button
+                          type="button"
+                          onClick={() => checkoutItem(item)}
+                          disabled={item.canAddToCart === false}
+                          className="mt-3 w-full rounded-sm border border-[#1f2119] px-3 py-2 text-[10px] uppercase tracking-[0.12em] text-[#1f2119] transition hover:bg-[#1f2119] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          Checkout this item
+                        </button>
                       </div>
                     </div>
                   </li>
@@ -411,18 +439,7 @@ export default function CartPage() {
               <button
                 type="button"
                 disabled={hasInvalidItem || selectedItems.length === 0}
-                onClick={() => {
-                  if (selectedItems.length === 0) return;
-
-                  sessionStorage.setItem(
-                    "checkoutItems",
-                    JSON.stringify(selectedItems.map((item) => item.id))
-                  );
-                  // Purana buy-now item hatao, warna checkout sirf usi item ka
-                  // summary dikhata reh jata hai.
-                  sessionStorage.removeItem("buyNowItem");
-                  router.push("/checkout");
-                }}
+                onClick={checkoutSelected}
                 className="mt-6 w-full rounded-sm bg-[#1f2119] px-5 py-3 text-xs uppercase tracking-[0.16em] text-white transition hover:bg-[#3a3d31] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Proceed to Checkout
@@ -438,6 +455,24 @@ export default function CartPage() {
             </aside>
           </div>
         )}
+
+        {/* ================= ALL PRODUCTS (grid se bahar) ================= */}
+        {allProducts && allProducts.length > 0 ? (
+          <div className="mt-16 border-t border-[#e7e3da] pt-10">
+            <h2 className="font-playfair text-2xl text-[#1f2119]">
+              All Products
+            </h2>
+            <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+              {allProducts.map((p) => (
+                <ProductCard
+                  key={p.id || p._id}
+                  product={p}
+                  currency={currency}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
     </section>
   );

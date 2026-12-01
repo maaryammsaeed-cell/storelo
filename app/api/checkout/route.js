@@ -8,6 +8,7 @@ import Customer from "@/lib/models/Customer";
 import Cart from "@/lib/models/Cart";
 import Product from "@/lib/models/Product";
 import Counter from "@/lib/models/Counter";
+import Address from "@/lib/models/Address";
 
 import { holdItem } from "@/lib/stock";
 import { HOLD_MS, releaseExpiredPayments } from "@/lib/payments";
@@ -18,6 +19,8 @@ import {
 import { getSettings } from "@/lib/settings";
 import { getStockState } from "@/lib/product";
 import { toDTO } from "@/lib/repo/serialize";
+import { getCustomerSession } from "@/lib/customerAuth";
+import { sendOrderConfirmationEmail } from "@/lib/mailer";
 
 const COOKIE_NAME = "cart_id";
 
@@ -30,6 +33,12 @@ const METHOD_MAP = {
 
 function clean(value, max = 200) {
   return String(value ?? "").trim().slice(0, max);
+}
+
+function unitsLeftMessage(count) {
+  return count === 1
+    ? "Only 1 unit is currently in stock."
+    : `Only ${count} units are currently in stock.`;
 }
 
 // Checkout ke andar hone wali "expected" failures
@@ -74,8 +83,16 @@ export async function POST(request) {
     );
   }
 
+  const customerSession = await getCustomerSession();
+  if (!customerSession) {
+    return NextResponse.json(
+      { error: "AUTH_REQUIRED", message: "Please sign in to place your order." },
+      { status: 401 }
+    );
+  }
+
   const name = clean(body.name, 120);
-  const email = clean(body.email, 160).toLowerCase();
+  const email = customerSession.email;
   const phone = clean(body.phone, 40);
   const address = clean(body.address, 500);
   const city = clean(body.city, 120);
@@ -96,22 +113,129 @@ export async function POST(request) {
 
   if (!checkoutKey) {
     return NextResponse.json(
-      { error: "CHECKOUT_KEY_MISSING", message: "Please refresh and try again." },
+      {
+        error: "CHECKOUT_KEY_MISSING",
+        message: "Your session has expired. Please refresh the page and try again.",
+      },
       { status: 400 }
     );
   }
 
   if (!name || !email || !address) {
     return NextResponse.json(
-      { error: "Name, email and address are required" },
+      {
+        error: "MISSING_REQUIRED_FIELDS",
+        message: "Name, email address, and shipping address are required.",
+      },
       { status: 400 }
     );
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json(
-      { error: "Please enter a valid email address." },
+      { error: "INVALID_EMAIL", message: "Please enter a valid email address." },
       { status: 400 }
+    );
+  }
+
+  if (!phone || phone.trim().length < 10) {
+    return NextResponse.json(
+      { error: "INVALID_PHONE", message: "Please enter a valid phone number." },
+      { status: 400 }
+    );
+  }
+
+  if (!city || !state) {
+    return NextResponse.json(
+      {
+        error: "MISSING_LOCATION",
+        message: "City and state/province are required.",
+      },
+      { status: 400 }
+    );
+  }
+
+  // ── Account info guard: checkout info = My Account (live DB) ──
+  const normText = (v) =>
+    String(v ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+  const normPhone = (v) =>
+    String(v ?? "").replace(/\D/g, "").slice(-10); // +92 / 0 format ignore
+
+  const accountName = [
+    customerSession.name?.firstname,
+    customerSession.name?.lastname,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+  const accountPhone = String(customerSession.phone || "").trim();
+
+  if (!accountName || !accountPhone) {
+    return NextResponse.json(
+      {
+        error: "PROFILE_INCOMPLETE",
+        message:
+          "Please complete your profile (name and phone number) under My Account → Personal Information before placing an order.",
+        redirectTo: "/account/profile",
+      },
+      { status: 409 }
+    );
+  }
+
+  if (normText(name) !== normText(accountName)) {
+    return NextResponse.json(
+      {
+        error: "PROFILE_NAME_MISMATCH",
+        message: `The name entered does not match your account name (${accountName}). Please use the name saved in My Account.`,
+      },
+      { status: 409 }
+    );
+  }
+
+  if (normPhone(phone) !== normPhone(accountPhone)) {
+    return NextResponse.json(
+      {
+        error: "PROFILE_PHONE_MISMATCH",
+        message: `The phone number entered does not match your account number (${accountPhone}). Please use the number saved in My Account.`,
+      },
+      { status: 409 }
+    );
+  }
+
+  // Address: selected saved address hi hona chahiye
+  const addressId = clean(body.addressId, 40);
+  const savedAddress = mongoose.isValidObjectId(addressId)
+    ? await Address.findOne({
+        _id: addressId,
+        customerId: customerSession._id,
+      }).lean()
+    : null;
+
+  if (!savedAddress) {
+    return NextResponse.json(
+      {
+        error: "ADDRESS_REQUIRED",
+        message:
+          "Please save a shipping address under My Account → Addresses, then select it at checkout.",
+        redirectTo: "/account/addresses",
+      },
+      { status: 409 }
+    );
+  }
+
+  const addressOk =
+    normText(address) === normText(savedAddress.street) &&
+    normText(city) === normText(savedAddress.city) &&
+    normText(state) === normText(savedAddress.state);
+
+  if (!addressOk) {
+    return NextResponse.json(
+      {
+        error: "ADDRESS_MISMATCH",
+        message:
+          "The shipping address does not match your saved address. Please use an address saved under My Account → Addresses.",
+      },
+      { status: 409 }
     );
   }
 
@@ -119,7 +243,10 @@ export async function POST(request) {
   const cartId = (await cookies()).get(COOKIE_NAME)?.value;
 
   if (!cartId || !mongoose.isValidObjectId(cartId)) {
-    return NextResponse.json({ error: "CART_EMPTY" }, { status: 400 });
+    return NextResponse.json(
+      { error: "CART_EMPTY", message: "Your cart is empty." },
+      { status: 400 }
+    );
   }
 
   const settings = await getSettings();
@@ -208,7 +335,7 @@ export async function POST(request) {
         if (!same) {
           fail(
             "RESERVATION_MISMATCH",
-            "Your cart changed. Please refresh the checkout page.",
+            "Your cart has been updated. Please refresh the checkout page to review your order.",
             {},
             409
           );
@@ -241,7 +368,7 @@ export async function POST(request) {
         if (!product) {
           fail(
             "PRODUCT_NOT_FOUND",
-            "A product is no longer available. Please remove it from your cart.",
+            "One or more items in your cart are no longer available. Please remove them and try again.",
             { productId: item.productId },
             409
           );
@@ -284,7 +411,7 @@ export async function POST(request) {
           if (!Number.isFinite(available) || item.quantity > available) {
             fail(
               "STOCK_LIMIT",
-              `Only ${available} item(s) left`,
+              unitsLeftMessage(Number.isFinite(available) ? available : 0),
               { productId: item.productId, available },
               409
             );
@@ -300,7 +427,7 @@ export async function POST(request) {
 
             fail(
               "STOCK_LIMIT",
-              `Only ${left} item(s) left`,
+              unitsLeftMessage(left),
               { productId: item.productId, available: left },
               409
             );
@@ -314,43 +441,13 @@ export async function POST(request) {
           productId: product._id,
           title: product.title,
           price,
+          image: product.image,
           quantity: item.quantity,
           lineTotal: price * item.quantity,
           isPreorder,
           isBackorder,
         });
       }
-
-      // 4.6 Customer stats (email se upsert)
-      const parts = name.split(" ").filter(Boolean);
-      const customerSet = {};
-
-      if (phone) customerSet.phone = phone;
-
-      const customer = await Customer.findOneAndUpdate(
-        { email },
-        {
-          $inc: { ordersCount: 1, totalSpent: subtotal },
-          ...(Object.keys(customerSet).length ? { $set: customerSet } : {}),
-          $setOnInsert: {
-            name: {
-              firstname: parts[0] || "",
-              lastname: parts.slice(1).join(" "),
-            },
-            username: email.split("@")[0],
-            joinedDate: new Date(),
-            status: "Active",
-            address: {
-              street: address,
-              city,
-              state,
-              zipcode: postalCode,
-              number: "",
-            },
-          },
-        },
-        { upsert: true, returnDocument: "after", session }
-      ).lean();
 
       // 4.7 Order
       const [order] = await Order.create(
@@ -359,7 +456,7 @@ export async function POST(request) {
             checkoutKey,
             orderNumber,
             date: new Date(),
-            customerId: customer?._id,
+            customerId: customerSession._id,
             customer: {
               name,
               email,
@@ -442,7 +539,9 @@ export async function POST(request) {
   } catch (error) {
     // Same checkoutKey ki race → doosri request jeet gayi, usi ka order do
     if (error?.code === 11000) {
-      const existing = await Order.findOne({ checkoutKey }).lean().catch(() => null);
+      const existing = await Order.findOne({ checkoutKey })
+        .lean()
+        .catch(() => null);
 
       if (existing) {
         return NextResponse.json(toDTO(existing), { status: 200 });
@@ -465,10 +564,10 @@ export async function POST(request) {
           ? "REPLICA_SET_REQUIRED"
           : error?.code || "CHECKOUT_FAILED",
         message: needsReplicaSet
-          ? "Checkout needs a MongoDB replica set (Atlas or a local replica set)."
+          ? "Order processing is temporarily unavailable due to a server configuration issue. Please contact support."
           : error?.status
             ? error.message
-            : "Order could not be placed. Stock was not deducted. Please try again.",
+            : "We were unable to place your order. No payment was taken and your stock was not affected. Please try again.",
         ...(error?.extra || {}),
       },
       { status: error?.status || 500 }
@@ -479,9 +578,26 @@ export async function POST(request) {
 
   if (!payload) {
     return NextResponse.json(
-      { error: "CHECKOUT_FAILED", message: "Order could not be placed." },
+      {
+        error: "CHECKOUT_FAILED",
+        message: "We were unable to place your order. Please try again.",
+      },
       { status: 500 }
     );
+  }
+
+  // Naye order par customer ko confirmation email (retry par dobara nahi)
+  if (!isExisting&& isCod) {
+    try {
+      const origin =
+        request.headers.get("origin") || new URL(request.url).origin;
+      const sent = await sendOrderConfirmationEmail(payload, settings, origin);
+      if (!sent.ok) {
+        console.error("Order confirmation email failed:", sent.error);
+      }
+    } catch (error) {
+      console.error("Order confirmation email error:", error.message);
+    }
   }
 
   return NextResponse.json(payload, { status: isExisting ? 200 : 201 });

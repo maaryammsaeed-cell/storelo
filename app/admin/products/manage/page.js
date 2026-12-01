@@ -17,12 +17,14 @@ const EMPTY_FORM = {
   allowBackorder: false,
   preorderReleaseDate: "",
   description: "",
+  showInNewIn: false,
+  newInOrder: 0,
 };
 
 const inputClass =
   "w-full rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100";
 
-// Table ke Status column ke liye label + colour
+// Label and colour for the Status column in the table
 function getStatusBadge(status, stock, productAllowBackorder, storeAllowBackorder) {
   if (status === "discontinued") {
     return { label: "Discontinued", className: "bg-stone-200 text-stone-700" };
@@ -43,7 +45,7 @@ function getStatusBadge(status, stock, productAllowBackorder, storeAllowBackorde
   ) {
     return { label: "Backorder", className: "bg-amber-50 text-amber-700" };
   }
-  // Agar stock 0 ho chuka hai:
+  // If stock has run out:
   if (stock !== null && stock !== undefined && Number(stock) <= 0) {
     return { label: "Out of Stock", className: "bg-rose-50 text-rose-700" };
   }
@@ -51,9 +53,8 @@ function getStatusBadge(status, stock, productAllowBackorder, storeAllowBackorde
 }
 
 export default function ManageProductsPage() {
-
   const currency = useCurrency();
-  // Store-wide backorder permission (Settings page se)
+  // Store-wide backorder permission (from the Settings page)
   const { allowBackorder: storeAllowBackorder } = useStoreSettings();
 
   const [products, setProducts] = useState([]);
@@ -63,6 +64,9 @@ export default function ManageProductsPage() {
 
   const activeProducts = products.filter((product) => !product.deletedAt);
   const deletedProducts = products.filter((product) => Boolean(product.deletedAt));
+  const newInProducts = products
+    .filter((p) => p.showInNewIn === true && !p.deletedAt)
+    .sort((a, b) => Number(a.newInOrder || 0) - Number(b.newInOrder || 0));
 
   // Form state
   const [formOpen, setFormOpen] = useState(false);
@@ -105,6 +109,25 @@ export default function ManageProductsPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadProducts();
   }, [loadProducts]);
+
+  async function removeFromNewIn(product) {
+    if (!confirm(`Remove "${product.title}" from the New In section?`)) return;
+
+    try {
+      const res = await fetch(`/api/admin/products/${product.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ showInNewIn: false }),
+      });
+
+      if (!res.ok) throw new Error("Failed");
+
+      await loadProducts();
+      setMessage(`"${product.title}" has been removed from the New In section.`);
+    } catch {
+      setError("Unable to remove the product from the New In section. Please try again.");
+    }
+  }
 
   // Auto-dismiss success notification after 5 seconds
   useEffect(() => {
@@ -153,7 +176,9 @@ export default function ManageProductsPage() {
       status: product.status || "active",
       allowBackorder: product.allowBackorder === true,
       preorderReleaseDate: product.preorderReleaseDate || "",
-      description: product.description || "",   // ← naya
+      description: product.description || "",
+      showInNewIn: product.showInNewIn === true,
+      newInOrder: product.newInOrder ?? 0,
     });
     setSelectedFile(null);
     setPreviewUrl(product.image || "");
@@ -170,8 +195,11 @@ export default function ManageProductsPage() {
   }
 
   function changeField(event) {
-    const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    const { name, value, type, checked } = event.target;
+    setForm((current) => ({
+      ...current,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   }
 
   function handleFileChange(event) {
@@ -181,6 +209,7 @@ export default function ManageProductsPage() {
       setPreviewUrl(URL.createObjectURL(file));
     }
   }
+
   // ---------- CREATE + UPDATE ----------
   async function handleSubmit(event) {
     event.preventDefault();
@@ -218,7 +247,7 @@ export default function ManageProductsPage() {
         : "/api/admin/products";
       let finalImage = form.image || "/images/products/tshirt.jpg";
 
-      // Agar computer se nayi picture select ki hai toh pehle upload karo
+      // If a new image was selected from the computer, upload it first
       if (selectedFile) {
         const uploadData = new FormData();
         uploadData.append("file", selectedFile);
@@ -246,9 +275,11 @@ export default function ManageProductsPage() {
           stock: form.stock === "" ? null : Number(form.stock),
           status: form.status,
           description: form.description.trim(),
-          // Store-wide OFF ho to per-product backorder save hi na ho
+          // If store-wide backorder is OFF, per-product backorder is not saved
           allowBackorder: storeAllowBackorder && form.allowBackorder === true,
           preorderReleaseDate: form.preorderReleaseDate || null,
+          showInNewIn: form.showInNewIn === true,
+          newInOrder: Number(form.newInOrder) || 0,
         }),
       });
 
@@ -352,6 +383,18 @@ export default function ManageProductsPage() {
           >
             View Products
           </Link>
+          <Link
+            href="/admin/products/bulk-import"
+            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+          >
+            Bulk Import
+          </Link>
+          <Link
+            href="/admin/products/bulk-export"
+            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+          >
+            Bulk Export
+          </Link>
           <button
             type="button"
             onClick={openAddForm}
@@ -454,7 +497,7 @@ export default function ManageProductsPage() {
                 value={form.description}
                 onChange={changeField}
                 rows={4}
-                placeholder="Product ki tafseel likhein..."
+                placeholder="Enter the product description..."
                 className={inputClass}
               />
             </div>
@@ -571,7 +614,6 @@ export default function ManageProductsPage() {
                 <option value="discontinued">Discontinued</option>
                 <option value="preorder">Preorder</option>
                 <option value="sale">Sale</option>
-
               </select>
             </div>
 
@@ -580,10 +622,11 @@ export default function ManageProductsPage() {
                 Allow Backorder
               </label>
               <label
-                className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm ${storeAllowBackorder
-                  ? "border-pink-100 bg-white text-[#3f1d2e]"
-                  : "cursor-not-allowed border-pink-100/60 bg-stone-50 text-[#9d6b82]"
-                  }`}
+                className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm ${
+                  storeAllowBackorder
+                    ? "border-pink-100 bg-white text-[#3f1d2e]"
+                    : "cursor-not-allowed border-pink-100/60 bg-stone-50 text-[#9d6b82]"
+                }`}
               >
                 <input
                   type="checkbox"
@@ -604,6 +647,40 @@ export default function ManageProductsPage() {
                   ? "This product can accept backorders when stock reaches 0."
                   : "Enable backorders in Settings first to use this option."}
               </p>
+            </div>
+
+            {/* Homepage New In section */}
+            <div className="sm:col-span-2 rounded-xl border border-pink-100 bg-pink-50/40 p-4">
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#3f1d2e]">
+                <input
+                  type="checkbox"
+                  name="showInNewIn"
+                  checked={form.showInNewIn}
+                  onChange={changeField}
+                  className="h-4 w-4 accent-pink-600"
+                />
+                Show in New In section
+              </label>
+              <p className="mt-1 text-[11px] text-[#9d6b82]">
+                Check this to display the product in the New In slider on the
+                homepage (maximum 6 products).
+              </p>
+
+              {form.showInNewIn ? (
+                <div className="mt-3">
+                  <label className="mb-1 block text-xs font-semibold text-[#7c4a5e]">
+                    New In Order (Lower numbers are displayed first)
+                  </label>
+                  <input
+                    name="newInOrder"
+                    type="number"
+                    min="0"
+                    value={form.newInOrder}
+                    onChange={changeField}
+                    className={inputClass}
+                  />
+                </div>
+              ) : null}
             </div>
 
             {form.status === "preorder" ? (
@@ -647,6 +724,92 @@ export default function ManageProductsPage() {
         </form>
       )}
 
+      {/* ── New In Section Products ── */}
+      {newInProducts.length > 0 && (
+        <div className="mb-6 overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 px-4 py-3">
+            <div>
+              <p className="text-sm font-semibold text-[#831843]">
+                Homepage New In Section ({newInProducts.length}/6)
+              </p>
+              <p className="text-xs text-[#9d6b82]">
+                These products are currently displayed in the New In slider on the homepage.
+              </p>
+            </div>
+            <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-medium text-pink-700">
+              Max 6
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-pink-50 text-[#831843]">
+                <tr>
+                  <th className="px-4 py-2 font-medium">Product</th>
+                  <th className="px-4 py-2 font-medium">Price</th>
+                  <th className="px-4 py-2 font-medium">Stock</th>
+                  <th className="px-4 py-2 font-medium">New In Order</th>
+                  <th className="px-4 py-2 text-right font-medium">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {newInProducts.map((p) => (
+                  <tr
+                    key={p.id}
+                    className="border-b border-pink-100 last:border-0 hover:bg-pink-50/40"
+                  >
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={p.image}
+                          alt={p.title}
+                          className="h-10 w-10 rounded-lg border border-pink-100 object-cover"
+                        />
+                        <span className="font-medium text-[#831843]">
+                          {p.title}
+                        </span>
+                      </div>
+                    </td>
+
+                    <td className="px-4 py-3 text-[#5b2b3d]">
+                      {formatPrice(p.price, currency)}
+                    </td>
+
+                    <td className="px-4 py-3 text-[#5b2b3d]">
+                      {p.stock ?? "—"}
+                    </td>
+
+                    <td className="px-4 py-3 text-[#5b2b3d]">
+                      {p.newInOrder ?? 0}
+                    </td>
+
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEditForm(p)}
+                          className="rounded-lg border border-pink-200 px-3 py-1 text-xs font-medium text-[#831843] transition hover:bg-pink-50"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeFromNewIn(p)}
+                          className="rounded-lg border border-rose-200 px-3 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
+                        >
+                          Remove from New In
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/* List */}
       {loading ? (
         <div className="animate-pulse rounded-2xl border border-pink-100 bg-white p-6 shadow-sm">
@@ -684,8 +847,12 @@ export default function ManageProductsPage() {
               </thead>
               <tbody>
                 {activeProducts.map((product) => {
-                  const badge = getStatusBadge(product.status, product.stock, product.allowBackorder,
-                    storeAllowBackorder);
+                  const badge = getStatusBadge(
+                    product.status,
+                    product.stock,
+                    product.allowBackorder,
+                    storeAllowBackorder
+                  );
                   return (
                     <tr
                       key={product.id}
@@ -694,6 +861,7 @@ export default function ManageProductsPage() {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-pink-100 bg-white p-1">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={product.image}
                               alt={product.title}

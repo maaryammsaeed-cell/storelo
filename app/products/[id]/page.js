@@ -1,4 +1,6 @@
-import { notFound } from "next/navigation";
+
+import { connection } from "next/server";  
+import { notFound } from "next/navigation"; 
 import { getProduct } from "@/lib/repo/products";
 import { getSettings } from "@/lib/settings";
 import ProductDetails from "@/components/ProductDetails";
@@ -6,6 +8,7 @@ import ProductDetails from "@/components/ProductDetails";
 export const instant = false;
 
 export default async function ProductPage({ params }) {
+   await connection();  
   const { id } = await params;
 
   let product;

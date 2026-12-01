@@ -14,6 +14,8 @@ const navItems = [
     subItems: [
       { label: "View", href: "/admin/products" },
       { label: "Manage", href: "/admin/products/manage" },
+      { label: "Bulk Import", href: "/admin/products/bulk-import" },
+      { label: "Bulk Export", href: "/admin/products/bulk-export" },
     ],
   },
   {
@@ -26,14 +28,21 @@ const navItems = [
     ],
   },
   {
-    label: "Orders",
-    icon: "receipt",
-    baseHref: "/admin/orders",
-    subItems: [
-      { label: "View", href: "/admin/orders" },
-      { label: "Manage", href: "/admin/orders/manage" },
-    ],
-  },
+  label: "Orders",
+  icon: "receipt",
+  baseHref: "/admin/orders",
+  subItems: [
+    { label: "All Orders", href: "/admin/orders" },
+    { label: "Pending", href: "/admin/orders/pending" },
+    { label: "Confirmed", href: "/admin/orders/confirmed" },
+    { label: "Processing", href: "/admin/orders/processing" },
+    { label: "Ready for Delivery", href: "/admin/orders/ready-for-delivery" },
+    { label: "On the Way", href: "/admin/orders/on-the-way" },
+    { label: "Delivered", href: "/admin/orders/delivered" },
+    { label: "Manage", href: "/admin/orders/manage" },
+  ],
+},
+
   {
     label: "Customers",
     icon: "users",
@@ -43,6 +52,33 @@ const navItems = [
       { label: "Manage", href: "/admin/customers/manage" },
     ],
   },
+  {
+    label: "Deliverymen",
+    icon: "truck",
+    baseHref: "/admin/deliverymen",
+    subItems: [
+      { label: "Add Delivery Man", href: "/admin/deliverymen/add" },
+      { label: "Deliverymen List", href: "/admin/deliverymen" },
+    ],
+  },
+  {
+  label: "Advertisement",
+  icon: "chart",
+  baseHref: "/admin/advertising/banners",
+  subItems: [
+    { label: "Banners", href: "/admin/advertising/banners" },
+  ],
+},
+  {
+    label: "Employees",
+    icon: "users",
+    baseHref: "/admin/employees",
+    subItems: [
+      { label: "Employee Role", href: "/admin/employee-roles" },
+      { label: "Employees List", href: "/admin/employees" },
+    ],
+  },
+  { label: "EXCLUSIVE SALE", href: "/admin/exclusive-sale", icon: "star" },
   { label: "Notifications", href: "/admin/notifications", icon: "chart" },
   { label: "Settings", href: "/admin/settings", icon: "settings" },
 ];
@@ -110,6 +146,25 @@ function NavIcon({ name }) {
     );
   }
 
+  if (name === "truck") {
+    return (
+      <svg {...props}>
+        <path d="M3 6h11v10H3z" />
+        <path d="M14 10h4l3 3v3h-7" />
+        <circle cx="7.5" cy="18" r="1.8" />
+        <circle cx="17.5" cy="18" r="1.8" />
+      </svg>
+    );
+  }
+
+  if (name === "star") {
+    return (
+      <svg {...props}>
+        <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.9-5.4 2.9 1-6-4.4-4.3 6.1-.9L12 3Z" />
+      </svg>
+    );
+  }
+
   if (name === "settings") {
     return (
       <svg {...props}>
@@ -144,6 +199,17 @@ function ChevronIcon({ className, isOpen }) {
   );
 }
 
+function isMenuActive(item, pathname) {
+  if (pathname === item.baseHref || pathname.startsWith(item.baseHref + "/")) {
+    return true;
+  }
+  return Boolean(
+    item.subItems?.some(
+      (sub) => pathname === sub.href || pathname.startsWith(sub.href + "/")
+    )
+  );
+}
+
 export default function AdminSidebar({ email, storeName = "Storelo" }) {
   const pathname = usePathname();
 
@@ -153,12 +219,8 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
   // Automatically expand the submenu corresponding to current route
   useEffect(() => {
     navItems.forEach((item) => {
-      if (item.subItems) {
-        const isCurrent =
-          pathname === item.baseHref || pathname.startsWith(item.baseHref + "/");
-        if (isCurrent) {
-          setOpenMenus((prev) => ({ ...prev, [item.label]: true }));
-        }
+      if (item.subItems && isMenuActive(item, pathname)) {
+        setOpenMenus((prev) => ({ ...prev, [item.label]: true }));
       }
     });
   }, [pathname]);
@@ -186,8 +248,7 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
         {navItems.map((item) => {
           // If this is a page with sub-items (Products, Inventory, Orders, Customers)
           if (item.subItems) {
-            const isSectionActive =
-              pathname === item.baseHref || pathname.startsWith(item.baseHref + "/");
+            const isSectionActive = isMenuActive(item, pathname);
             const isOpen = Boolean(openMenus[item.label]);
 
             return (

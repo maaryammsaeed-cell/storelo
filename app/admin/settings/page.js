@@ -28,7 +28,19 @@ export default function SettingsPage() {
     emailNotifications: true,
     orderNotifications: true,
   });
-
+ 
+  // Homepage split section (images + text)
+  const [split, setSplit] = useState({
+    heading: "",
+    text: "",
+    buttonLabel: "Shop Now",
+    buttonHref: "#products",
+    images: [],
+    active: true,
+  });
+  const [savingSplit, setSavingSplit] = useState(false);
+  const [splitMessage, setSplitMessage] = useState("");
+  const [splitError, setSplitError] = useState("");
   // Hero aur footer ke text (landing page par dikhte hain)
   const [content, setContent] = useState({
     hero: {
@@ -113,12 +125,29 @@ export default function SettingsPage() {
             buttonLabel: hero.buttonLabel || "",
             buttonHref: hero.buttonHref || "",
           },
+          
           footer: {
             heading: footer.heading || "",
             text: footer.text || "",
             buttonLabel: footer.buttonLabel || "",
             buttonHref: footer.buttonHref || "",
           },
+        });
+      
+
+        const firstSplit = Array.isArray(settings.splits)
+          ? settings.splits[0]
+          : null;
+
+        setSplit({
+          heading: firstSplit?.heading || "",
+          text: firstSplit?.text || "",
+          buttonLabel: firstSplit?.buttonLabel || "Shop Now",
+          buttonHref: firstSplit?.buttonHref || "#products",
+          images: Array.isArray(firstSplit?.images)
+            ? firstSplit.images.filter(Boolean)
+            : [],
+          active: firstSplit?.active !== false,
         });
 
         setLoadError("");
@@ -243,6 +272,81 @@ export default function SettingsPage() {
       setContentMessage,
       setContentError
     );
+  }
+ 
+
+
+  
+  // ── Split section ──
+  function updateSplit(key, value) {
+    setSplit((current) => ({ ...current, [key]: value }));
+  }
+
+  function addSplitImage() {
+    setSplit((current) => ({ ...current, images: [...current.images, ""] }));
+  }
+
+  function removeSplitImage(index) {
+    setSplit((current) => ({
+      ...current,
+      images: current.images.filter((_, i) => i !== index),
+    }));
+  }
+
+  async function handleSplitImageUpload(index, event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setSplitError("");
+
+    const body = new FormData();
+    body.append("file", file);
+
+    const response = await fetch("/api/admin/upload", { method: "POST", body });
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      setSplitError(data.error || "Image upload failed.");
+      return;
+    }
+
+    setSplit((current) => ({
+      ...current,
+      images: current.images.map((img, i) => (i === index ? data.url : img)),
+    }));
+  }
+
+  async function handleSplitSubmit(event) {
+    event.preventDefault();
+
+    const images = split.images.filter((img) => img && img.trim());
+
+    if (images.length === 0 && !split.heading.trim()) {
+      setSplitError("Kam az kam ek image upload karein ya heading likhein.");
+      return;
+    }
+
+    const ok = await saveSettings(
+      {
+        splits: [
+          {
+            heading: split.heading,
+            text: split.text,
+            buttonLabel: split.buttonLabel || "Shop Now",
+            buttonHref: split.buttonHref || "#products",
+            images,
+            active: split.active,
+          },
+        ],
+      },
+      setSavingSplit,
+      setSplitMessage,
+      setSplitError
+    );
+
+    if (ok) {
+      setSplit((current) => ({ ...current, images }));
+    }
   }
 
   // Ek hi field badalne ke liye chhota helper
@@ -590,6 +694,133 @@ export default function SettingsPage() {
             </form>
           </div>
 
+            {/* ---------- Split section ---------- */}
+            <form onSubmit={handleSplitSubmit} className={cardClass}>
+              <SectionHeader
+                icon={ImageIcon}
+                title="Split section"
+                subtitle="Left side images ek ke neeche ek, right side heading aur text. Homepage par products ke upar dikhega."
+              />
+
+              <div className="mt-5 space-y-4">
+                <Field label="Heading">
+                  <input
+                    type="text"
+                    value={split.heading}
+                    onChange={(event) =>
+                      updateSplit("heading", event.target.value)
+                    }
+                    placeholder="Ready to Wear"
+                    className={inputClass}
+                  />
+                </Field>
+
+                <Field label="Paragraph">
+                  <textarea
+                    rows={3}
+                    value={split.text}
+                    onChange={(event) => updateSplit("text", event.target.value)}
+                    placeholder="Experience the quintessence of enduring artistry..."
+                    className={inputClass}
+                  />
+                </Field>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Button label">
+                    <input
+                      type="text"
+                      value={split.buttonLabel}
+                      onChange={(event) =>
+                        updateSplit("buttonLabel", event.target.value)
+                      }
+                      placeholder="Shop Now"
+                      className={inputClass}
+                    />
+                  </Field>
+
+                  <Field label="Button link">
+                    <input
+                      type="text"
+                      value={split.buttonHref}
+                      onChange={(event) =>
+                        updateSplit("buttonHref", event.target.value)
+                      }
+                      placeholder="#products"
+                      className={inputClass}
+                    />
+                  </Field>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-semibold text-[#7c4a5e]">
+                    Images (max 3)
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {split.images.map((img, index) => (
+                      <div key={index} className="space-y-1">
+                        {img ? (
+                          <img
+                            src={img}
+                            alt=""
+                            className="h-28 w-full rounded-lg object-cover"
+                          />
+                        ) : (
+                          <div className="grid h-28 w-full place-items-center rounded-lg bg-white text-[11px] text-[#9d6b82] ring-1 ring-pink-100">
+                            No image
+                          </div>
+                        )}
+
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(event) =>
+                            handleSplitImageUpload(index, event)
+                          }
+                          className="block w-full text-[10px] text-[#7c4a5e]"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => removeSplitImage(index)}
+                          className="w-full rounded-lg border border-rose-200 py-1 text-[10px] font-medium text-rose-600 transition hover:bg-rose-50"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={addSplitImage}
+                    disabled={split.images.length >= 3}
+                    className="mt-3 rounded-xl border border-pink-200 bg-pink-50 px-4 py-2 text-xs font-semibold text-[#831843] transition hover:bg-pink-100 disabled:opacity-50"
+                  >
+                    + Add image
+                  </button>
+                </div>
+
+                <label className="flex items-center gap-2 text-xs font-medium text-[#5b2b3d]">
+                  <input
+                    type="checkbox"
+                    checked={split.active}
+                    onChange={(event) =>
+                      updateSplit("active", event.target.checked)
+                    }
+                    className="h-4 w-4 accent-[#831843]"
+                  />
+                  Active (homepage par dikhao)
+                </label>
+              </div>
+
+              <FormFooter
+                saving={savingSplit}
+                message={splitMessage}
+                error={splitError}
+                label="Save split section"
+              />
+            </form>
           {/* ---------------- Right ---------------- */}
           <aside className="space-y-5">
             {/* Profile */}
@@ -830,7 +1061,15 @@ function PencilIcon() {
     </IconBase>
   );
 }
-
+function ImageIcon() {
+  return (
+    <IconBase>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="8.5" cy="10" r="1.5" />
+      <path d="m21 15-5-5L5 19" />
+    </IconBase>
+  );
+}
 function BellIcon() {
   return (
     <IconBase>

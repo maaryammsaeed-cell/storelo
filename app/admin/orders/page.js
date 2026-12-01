@@ -521,12 +521,12 @@ export default function OrdersPage() {
                 <span className="font-medium text-[#831843]">{selectedOrder.itemsSummary}</span>
               </div>
               <div className="mt-1 flex flex-wrap gap-1">
-                {order.hasPreorder ? (
+                {selectedOrder.hasPreorder ? (
                   <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-700">
                     Preorder
                   </span>
                 ) : null}
-                {order.hasBackorder ? (
+                {selectedOrder.hasBackorder ? (
                   <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
                     Backorder
                   </span>

@@ -64,8 +64,12 @@ Ye file project ka **naksha** hai. Jab bhool jayein, ye khol lein — chat dhoon
 | `app/admin/orders/manage/page.js` | form |
 | `app/admin/customers/page.js` | search, filter |
 | `app/admin/customers/manage/page.js` | form |
+| `app/admin/deliverymen/page.js` | search, filter, delete |
+| `app/admin/deliverymen/add/page.js` | form, image upload |
 | `app/admin/products/page.js` | grid/table toggle |
 | `app/admin/products/manage/page.js` | form |
+| `app/admin/products/bulk-import/page.js` | file upload, validate, import |
+| `app/admin/products/bulk-export/page.js` | export button, instructions |
 | `app/admin/inventory/page.js` | filter, tabs |
 | `app/admin/inventory/manage/page.js` | form |
 | `app/admin/notifications/page.js` | filter tabs |

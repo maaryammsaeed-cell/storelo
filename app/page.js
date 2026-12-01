@@ -2,20 +2,24 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Landingnavbar from "@/components/Landingnavbar";
-import Landingherosec from "@/components/Landingherosec";
+import ExclusiveSale from "@/components/ExclusiveSale";
 import ProductSection from "@/components/ProductSection";
 import ServicesSection from "@/components/ServicesSection";
 import LandingFooter from "@/components/LandingFooter";
 import { listProducts } from "@/lib/repo/products";
 import { getSettings } from "@/lib/settings";
 import { releaseExpiredReservations } from "@/lib/reserve";
-import LandingTabBar from "@/components/LandingTabBar";
-
+import NewHero from "@/components/NewHero";
+import NewInSection from "@/components/NewInSection";
+import SplitSection from "@/components/SplitSection";
 export const instant = false;
 
 async function getProducts() {
   try {
-    const products = await listProducts();
+    // Hero section wale products neeche products grid me na dikhein
+    const products = (await listProducts()).filter(
+      (product) => product.showInHero !== true
+    );
     return { products, error: "" };
   } catch (error) {
     console.error("Products read error:", error.message);
@@ -55,6 +59,7 @@ async function ProductsFromDatabase({
       currency={currency}
       lowStockLimit={lowStockLimit}
       allowBackorder={allowBackorder}
+      cardHref="/shop"
     />
   );
 }
@@ -66,9 +71,8 @@ export default async function Home() {
   await releaseExpiredReservations();
 
   const settings = await getSettings();
-
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#F3EADF] font-sans  pb-24">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#F3EADF] font-sans">
       {/* Hero jaisa soft glow — poore page par */}
       <div className="pointer-events-none absolute -left-40 top-[38%] h-[520px] w-[520px] rounded-full bg-[#EAD6D9]/40 blur-3xl" />
       <div className="pointer-events-none absolute -right-40 top-[62%] h-[480px] w-[480px] rounded-full bg-[#E3D0C9]/40 blur-3xl" />
@@ -77,7 +81,23 @@ export default async function Home() {
       <Landingnavbar storeName={settings.storeName} logo={settings.logo} />
 
       <main className="relative z-10 flex flex-1 flex-col">
-        <Landingherosec hero={settings.hero} />
+        <section
+          id="home"
+          className="flex min-h-[85vh] w-full items-center justify-center bg-[#F3EADF]"
+        >
+          <NewHero banners={settings.banners} />
+        </section>
+
+        <NewInSection limit={6} />
+        <ExclusiveSale />
+
+        {(settings.splits || [])
+          .filter(
+            (s) => s.active !== false && (s.images?.length > 0 || s.heading)
+          )
+          .map((item, i) => (
+            <SplitSection key={i} data={item} />
+          ))}
 
         <Suspense
           fallback={
@@ -96,8 +116,6 @@ export default async function Home() {
         <ServicesSection />
         <LandingFooter footer={settings.footer} />
       </main>
-
-      <LandingTabBar />
     </div>
   );
 }

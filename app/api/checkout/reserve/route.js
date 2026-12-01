@@ -1,9 +1,14 @@
 import { NextResponse, connection } from "next/server";
 import { cookies } from "next/headers";
 import { releaseExpiredReservations, reserveCart } from "@/lib/reserve";
+import { getCustomerSession } from "@/lib/customerAuth";
 
 export async function POST(request) {
   await connection();
+  const customerSession = await getCustomerSession();
+  if (!customerSession) {
+    return NextResponse.json({ error: "AUTH_REQUIRED" }, { status: 401 });
+  }
 
   const body = await request.json().catch(() => null);
   const selectedProductIds = Array.isArray(body?.selectedProductIds)

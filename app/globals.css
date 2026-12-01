@@ -30,3 +30,9 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+/* ── Print / PDF export ─────────────────────────────── */
+@media print {
+  body * { visibility: hidden; }
+  #print-area { position: absolute; left: 0; top: 0; width: 100%; visibility: visible; }
+  #print-area * { visibility: visible; }
+}
