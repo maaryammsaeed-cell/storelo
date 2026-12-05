@@ -101,7 +101,7 @@ The design follows the authentication pattern already used by the admin panel (s
 |---|---|---|
 | 1 | Build the login page: identifier step, six-digit OTP input with auto-advance and paste support, resend timer, error and loading states | `app/account/login/page.jsx`, `components/OtpForm.jsx` |
 | 2 | Build the "My Orders" page with session protection and redirect for guests | `app/my-orders/page.js` |
-| 3 | Add login and account links to the storefront navigation | `components/Landingnavbar.jsx`, `components/LandingTabBar.jsx` |
+| 3 | Add login and account links to the storefront navigation | `components/Landingnavbar.jsx` |
 | 4 | Pre-fill checkout details for logged-in customers and protect saved data from being overwritten | `app/checkout/page.js`, `app/api/checkout/route.js` |
 | 5 | Execute the full acceptance test matrix | Test results record |
 | 6 | Configure production environment variables and deploy | Live feature |

@@ -95,7 +95,7 @@ Storefront content is database-driven: banners, editorial split sections, servic
 | **Email** | Nodemailer (SMTP) with HTML templates |
 | **Charts** | Recharts |
 | **Documents** | jsPDF + jspdf-autotable |
-| **Tooling** | ESLint 9, TypeScript migration scripts (`tsx`) |
+| **Tooling** | ESLint 9, TypeScript |
 
 ---
 
@@ -156,7 +156,7 @@ storelo/
 │   ├── auth.js  payments.js  reserve.js
 │   ├── mailer.js  settings.js  format.js
 │   └── productImport.js
-├── scripts/                     # admin seed, migration, data repair
+├── scripts/                     # admin seed and data repair
 ├── public/uploads/              # product and banner images
 └── docs/
 ```
@@ -217,7 +217,6 @@ npm run dev
 | `http://localhost:3000` | Storefront |
 | `http://localhost:3000/admin` | Admin dashboard |
 | `http://localhost:3000/login` | Admin login |
-| `http://localhost:3000/dev/payments` | Payment test console (development only) |
 
 ---
 
@@ -246,9 +245,6 @@ npm run dev
 | `npm start` | Run the production build |
 | `npm run lint` | Run ESLint |
 | `node scripts/create-admin.mjs` | Seed an admin account |
-| `npm run migrate` | Migrate legacy JSON data into MongoDB |
-| `npm run migrate:dry` | Preview the migration without writing |
-| `npm run verify:db` | Verify migrated data |
 | `npm run reconcile:customers` | Reconcile customer references |
 | `npm run fix:order-times` | Repair order timestamps |
 

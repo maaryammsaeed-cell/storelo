@@ -579,7 +579,7 @@ export default function CheckoutPage() {
                           ) : null}
                         </span>
 
-                        <span className="min-w-0">
+                        <span className="min-w-0 break-words">
                           <span className="flex flex-wrap items-center gap-2">
                             <span className="text-xs font-semibold text-[#1f2119]">
                               {a.label || "Home"}

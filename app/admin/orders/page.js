@@ -21,7 +21,7 @@ export default function OrdersPage() {
   // Fetch orders from internal API
   const fetchOrders = useCallback(async () => {
     try {
-     const res = await fetch("/api/admin/orders", { cache: "no-store" });
+      const res = await fetch("/api/admin/orders", { cache: "no-store" });
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
 
       const data = await res.json();
@@ -163,6 +163,22 @@ export default function OrdersPage() {
     }
   };
 
+  // Print sirf invoice slip — globals.css ka #print-area rule use hota hai
+  function printSlip(order) {
+    const previousTitle = document.title;
+    document.title = `Invoice-${order.orderNumber}`;
+
+    window.print();
+
+    window.addEventListener(
+      "afterprint",
+      () => {
+        document.title = previousTitle;
+      },
+      { once: true }
+    );
+  }
+
   return (
     <section className="min-w-0 flex-1">
       {/* Page Header */}
@@ -302,7 +318,7 @@ export default function OrdersPage() {
             />
           ))}
         </div>
-          ) : error ? (
+      ) : error ? (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center text-sm text-rose-700">
           {error}
         </div>
@@ -485,7 +501,10 @@ export default function OrdersPage() {
       {/* Order Invoice Details Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl border border-pink-100 bg-white p-6 shadow-xl">
+          <div
+            id="print-area"
+            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-pink-100 bg-white p-6 shadow-xl"
+          >
             <div className="flex items-start justify-between border-b border-pink-100 pb-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-pink-600">
@@ -501,24 +520,48 @@ export default function OrdersPage() {
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
-                className="rounded-xl p-1.5 text-gray-400 hover:bg-pink-50 hover:text-gray-600"
+                className="no-print rounded-xl p-1.5 text-gray-400 hover:bg-pink-50 hover:text-gray-600"
               >
                 ✕
               </button>
             </div>
 
             <div className="mt-4 space-y-3 rounded-2xl bg-[#fdf2f8]/50 p-4 text-xs">
-              <div className="flex justify-between">
-                <span className="text-[#9d6b82]">Customer:</span>
-                <span className="font-semibold text-[#831843]">{selectedOrder.customer?.name}</span>
+              <div className="flex items-start justify-between gap-4">
+                <span className="shrink-0 text-[#9d6b82]">Customer:</span>
+                <span className="min-w-0 break-words text-right font-semibold text-[#831843]">
+                  {selectedOrder.customer?.name}
+                </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#9d6b82]">Email:</span>
-                <span className="font-medium text-[#831843]">{selectedOrder.customer?.email}</span>
+              <div className="flex items-start justify-between gap-4">
+                <span className="shrink-0 text-[#9d6b82]">Email:</span>
+                <span className="min-w-0 break-all text-right font-medium text-[#831843]">
+                  {selectedOrder.customer?.email}
+                </span>
               </div>
-              <div className="flex justify-between">
+              <div>
                 <span className="text-[#9d6b82]">Products Package:</span>
-                <span className="font-medium text-[#831843]">{selectedOrder.itemsSummary}</span>
+                {selectedOrder.items?.length ? (
+                  <ul className="mt-1.5 space-y-1">
+                    {selectedOrder.items.map((item, index) => (
+                      <li
+                        key={`${item.productId}-${index}`}
+                        className="flex items-start justify-between gap-3"
+                      >
+                        <span className="min-w-0 break-words font-medium text-[#831843]">
+                          {item.title}
+                        </span>
+                        <span className="shrink-0 font-semibold text-[#9d6b82]">
+                          ×{item.quantity}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-1.5 break-words font-medium text-[#831843]">
+                    {selectedOrder.itemsSummary || "—"}
+                  </p>
+                )}
               </div>
               <div className="mt-1 flex flex-wrap gap-1">
                 {selectedOrder.hasPreorder ? (
@@ -532,13 +575,17 @@ export default function OrdersPage() {
                   </span>
                 ) : null}
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#9d6b82]">Payment Method:</span>
-                <span className="font-medium text-[#831843]">{selectedOrder.paymentMethod}</span>
+              <div className="flex items-start justify-between gap-4">
+                <span className="shrink-0 text-[#9d6b82]">Payment Method:</span>
+                <span className="min-w-0 break-words text-right font-medium text-[#831843]">
+                  {selectedOrder.paymentMethod}
+                </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#9d6b82]">Payment Status:</span>
-                <span className="font-bold text-emerald-600">{selectedOrder.paymentStatus}</span>
+              <div className="flex items-start justify-between gap-4">
+                <span className="shrink-0 text-[#9d6b82]">Payment Status:</span>
+                <span className="min-w-0 break-words text-right font-bold text-emerald-600">
+                  {selectedOrder.paymentStatus}
+                </span>
               </div>
               <div className="flex justify-between border-t border-pink-100 pt-2 text-sm">
                 <span className="font-semibold text-[#831843]">Total Paid:</span>
@@ -546,7 +593,7 @@ export default function OrdersPage() {
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
+            <div className="no-print mt-6 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
@@ -556,11 +603,12 @@ export default function OrdersPage() {
               </button>
               <button
                 type="button"
-                onClick={() => alert(`Invoice printed for ${selectedOrder.orderNumber}`)}
+                onClick={() => printSlip(selectedOrder)}
                 className="rounded-xl bg-pink-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-pink-700"
               >
                 Print Slip
               </button>
+
             </div>
           </div>
         </div>

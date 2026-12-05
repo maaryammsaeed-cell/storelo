@@ -3,9 +3,12 @@
 import { useCurrency } from "@/lib/useCurrency";
 import { formatPrice } from "@/lib/format";
 import {
+  ORDER_STATUSES,
+  nextOrderStatuses,
   normalizeOrderStatus,
   normalizePaymentMethod,
   normalizePaymentStatus,
+  validateOrderRecord,
 } from "@/lib/orderStatus";
 
 import { useCallback, useEffect, useState } from "react";
@@ -20,11 +23,15 @@ const EMPTY_FORM = {
   totalAmount: "",
   status: "Processing",
   paymentMethod: "Credit Card (Visa)",
-  paymentStatus: "Paid",
+  paymentStatus: "Pending",
 };
 
 const inputClass =
   "w-full rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100";
+
+const STATUS_LABELS = {
+  Shipped: "Shipped (On the Way)",
+};
 
 export default function ManageOrdersPage() {
 
@@ -40,6 +47,22 @@ export default function ManageOrdersPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  // Edit mode me original order + live validation
+  const originalOrder = editingId
+    ? orders.find((order) => order.id === editingId) || null
+    : null;
+
+  const validation = validateOrderRecord({
+    status: form.status,
+    paymentStatus: form.paymentStatus,
+    existing: originalOrder,
+  });
+
+  // Edit me sirf wahi statuses jo workflow ke mutabiq allowed hain
+  const statusChoices = originalOrder
+    ? nextOrderStatuses(originalOrder.status)
+    : [...ORDER_STATUSES];
 
   // ---------- READ ----------
   const loadOrders = useCallback(async () => {
@@ -134,6 +157,26 @@ export default function ManageOrdersPage() {
     if (form.totalAmount === "" || Number(form.totalAmount) < 0) {
       setFormError("Total amount must be 0 or higher.");
       return;
+    }
+
+    // Central workflow validation — wahi rules jo API par lagte hain
+    const original = orders.find((order) => order.id === editingId) || null;
+    const check = validateOrderRecord({
+      status: form.status,
+      paymentStatus: form.paymentStatus,
+      existing: original,
+    });
+
+    if (!check.ok) {
+      setFormError(check.errors.join(" "));
+      return;
+    }
+
+    if (check.warnings.length > 0) {
+      const confirmed = window.confirm(
+        `${check.warnings.join("\n\n")}\n\nKya aap ye change save karna chahte hain?`
+      );
+      if (!confirmed) return;
     }
 
     const wasEditing = Boolean(editingId);
@@ -369,14 +412,17 @@ export default function ManageOrdersPage() {
                 onChange={changeField}
                 className={inputClass}
               >
-                <option value="Pending Payment">Pending Payment</option>
-                <option value="Processing">Processing</option>
-                <option value="Confirmed">Confirmed</option>
-                <option value="Ready for Delivery">Ready for Delivery</option>
-                <option value="Shipped">Shipped (On the Way)</option>
-                <option value="Delivered">Delivered</option>
-                <option value="Cancelled">Cancelled</option>
+                {statusChoices.map((value) => (
+                  <option key={value} value={value}>
+                    {STATUS_LABELS[value] || value}
+                  </option>
+                ))}
               </select>
+              {originalOrder && (
+                <p className="mt-1 text-[11px] text-[#9d6b82]">
+                  Sirf allowed next statuses dikh rahe hain.
+                </p>
+              )}
             </div>
 
             <div className="sm:col-span-2">
@@ -429,10 +475,34 @@ export default function ManageOrdersPage() {
                 <option value="Pending">Pending</option>
                 <option value="Paid">Paid</option>
                 <option value="Failed">Failed</option>
+                <option value="Cancelled">Cancelled</option>
+                <option value="Expired">Expired</option>
                 <option value="Refunded">Refunded</option>
               </select>
             </div>
           </div>
+
+          {validation.errors.length > 0 && (
+            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+              <p className="font-semibold">Ye change allowed nahi hai:</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {validation.errors.map((msg) => (
+                  <li key={msg}>{msg}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {validation.errors.length === 0 && validation.warnings.length > 0 && (
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              <p className="font-semibold">Dhyan dein:</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {validation.warnings.map((msg) => (
+                  <li key={msg}>{msg}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {formError && (
             <p className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">
@@ -443,7 +513,7 @@ export default function ManageOrdersPage() {
           <div className="mt-5 flex items-center gap-3">
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || validation.errors.length > 0}
               className="rounded-xl bg-pink-600 px-5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700 disabled:opacity-50"
             >
               {saving ? "Saving..." : editingId ? "Update Order" : "Save Order"}

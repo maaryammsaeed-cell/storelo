@@ -91,7 +91,7 @@ export default function ProductCard({
 
       {/* Card details */}
       <div className="mt-4 space-y-1.5">
-        <h3 className="text-[13px] font-medium leading-snug tracking-tight text-[#2C2523] sm:text-sm">
+      <h3 className="line-clamp-2 text-[13px] font-medium leading-snug tracking-tight text-[#2C2523] sm:text-sm">
           <Link href={target} className="transition hover:text-[#A86B74]">
             {product.title}
           </Link>

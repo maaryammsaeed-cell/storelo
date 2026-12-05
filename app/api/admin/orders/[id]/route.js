@@ -5,6 +5,7 @@ import { deleteOrder, getOrder, updateOrder } from "@/lib/repo/orders";
 import {
   normalizeOrderStatus,
   normalizePaymentStatus,
+  validateOrderRecord,
 } from "@/lib/orderStatus";
 
 async function getAdmin() {
@@ -44,6 +45,23 @@ export async function PATCH(request, ctx) {
   if (body.status !== undefined) patch.status = normalizeOrderStatus(body.status);
   if (body.paymentStatus !== undefined) patch.paymentStatus = normalizePaymentStatus(body.paymentStatus);
   // paymentMethod jaan bujh kar patch nahi hota — woh customer ka checkout choice hai
+
+  // Business validation — form wale rules API par bhi lagayein
+  const nextStatus = patch.status ?? existing.status;
+  const nextPaymentStatus = patch.paymentStatus ?? existing.paymentStatus;
+
+  const check = validateOrderRecord({
+    status: nextStatus,
+    paymentStatus: nextPaymentStatus,
+    existing,
+  });
+
+  if (!check.ok) {
+    return NextResponse.json(
+      { error: check.errors.join(" ") },
+      { status: 400 }
+    );
+  }
 
   // customer nested object hai — merge karo, replace nahi
   const name = body.customerName ?? body.customer?.name;

@@ -65,7 +65,10 @@ export default async function ShopPage() {
         </section>
       </main>
 
-      <LandingFooter footer={settings.footer} />
+      <LandingFooter
+        storeName={settings.storeName}
+        supportEmail={settings.supportEmail}
+      />
     </div>
   );
 }

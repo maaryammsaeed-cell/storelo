@@ -1,21 +1,20 @@
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
 import Admin from "@/lib/models/Admin";
 import { listProducts } from "@/lib/repo/products";
 import { listOrders } from "@/lib/repo/orders";
 import { listCustomers } from "@/lib/repo/customers";
+import { getSettings } from "@/lib/settings";
+import { formatPrice } from "@/lib/format";
 
-import { connection } from "next/server";
 import RevenueTrendChart from "@/components/admin/charts/RevenueTrendChart";
 import CategoryDonutChart from "@/components/admin/charts/CategoryDonutChart";
 import CategoryBarChart from "@/components/admin/charts/CategoryBarChart";
+import RecentOrdersChart from "@/components/admin/charts/RecentOrdersChart";
 
-import { getSettings } from "@/lib/settings";   // 👈 NAYA
-import { formatPrice } from "@/lib/format";     // 👈 NAYA
-
-// Dashboard har request par fresh data dikhata hai — static prerender nahi
-export const instant = false;
+/* ---------- Data helpers ---------- */
 
 async function getStoreData() {
   try {
@@ -30,6 +29,7 @@ async function getStoreData() {
     return null;
   }
 }
+
 // Logged-in admin ka asli naam/email database se laata hai
 async function getAdminProfile() {
   try {
@@ -49,10 +49,12 @@ async function getAdminProfile() {
     return { name: "Admin", email: "" };
   }
 }
-function formatCurrency(value , currency) {
+
+/* ---------- Format helpers ---------- */
+
+function formatCurrency(value, currency) {
   return formatPrice(value, currency);
 }
-
 
 function formatDate(value) {
   return new Date(value).toLocaleDateString("en-US", {
@@ -79,23 +81,26 @@ function toDayKey(date) {
   return `${year}-${month}-${day}`;
 }
 
+/* ---------- Page ---------- */
+
 export default async function AdminPage() {
   // Next ko batata hai ke ye page har request par fresh render ho.
   await connection();
-  const adminProfile = await getAdminProfile();   // 👈 NAYA
+
+  const adminProfile = await getAdminProfile();
   const data = await getStoreData();
 
-
-// 👇 NAYA
-const settings = await getSettings();
-const currency = settings.currency;
+  const settings = await getSettings();
+  const currency = settings.currency;
 
   const products = data?.products || [];
   const orders = data?.orders || [];
   const customers = data?.customers || [];
-   const productById = new Map(products.map((p) => [p.id, p]));
 
-    const totalRevenue = orders.reduce(
+  // Dono taraf String use kiya taake id type mismatch na ho
+  const productById = new Map(products.map((p) => [String(p.id), p]));
+
+  const totalRevenue = orders.reduce(
     (sum, order) => sum + (Number(order.totalAmount) || 0),
     0
   );
@@ -159,6 +164,7 @@ const currency = settings.currency;
     revenue: Number(item.revenue.toFixed(2)),
   }));
 
+  // ---------- Recent orders ----------
   const recentOrders = [...orders]
     .sort((a, b) => new Date(b.date) - new Date(a.date))
     .slice(0, 5)
@@ -167,6 +173,7 @@ const currency = settings.currency;
 
       return {
         id: order.orderNumber || order.id,
+        label: `#${String(order.orderNumber || order.id).slice(-3)}`,
         customerName,
         initials: getInitials(customerName),
         date: formatDate(order.date),
@@ -208,8 +215,8 @@ const currency = settings.currency;
     },
     {
       title: "Total Revenue",
-      value: formatCurrency(totalRevenue ,currency),
-      description: `Avg. order ${formatCurrency(averageOrder , currency)}`,
+      value: formatCurrency(totalRevenue, currency),
+      description: `Avg. order ${formatCurrency(averageOrder, currency)}`,
       icon: DollarIcon,
       iconClass: "bg-amber-100 text-amber-600",
       glow: "bg-amber-200",
@@ -323,7 +330,8 @@ const currency = settings.currency;
               </div>
               <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-700 ring-1 ring-pink-100">
                 {formatCurrency(
-                  revenueTrendData.reduce((sum, item) => sum + item.revenue, 0) , currency
+                  revenueTrendData.reduce((sum, item) => sum + item.revenue, 0),
+                  currency
                 )}
               </span>
             </div>
@@ -357,7 +365,7 @@ const currency = settings.currency;
               ) : (
                 <div className="mt-4">
                   <CategoryDonutChart
-                    data={revenueByCategory} 
+                    data={revenueByCategory}
                     total={totalRevenue}
                     currency={currency}
                   />
@@ -394,99 +402,31 @@ const currency = settings.currency;
 
           {/* ---------- Recent orders ---------- */}
           <section className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
+            {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-pink-100 p-5">
               <div>
                 <h2 className="text-lg font-bold text-[#831843]">
                   Recent Orders
                 </h2>
-                <p className="mt-1 text-sm text-[#9d6b82]">
-                  Latest 5 orders
-                </p>
+                <p className="mt-1 text-sm text-[#9d6b82]">Latest 5 orders</p>
               </div>
               <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-700 ring-1 ring-pink-100">
-                {recentOrders.length} shown
+                {recentOrders.length} orders
               </span>
             </div>
 
             {recentOrders.length === 0 ? (
               <p className="p-5 text-sm text-[#9d6b82]">No orders available.</p>
             ) : (
-              <>
-                {/* Mobile: stacked cards */}
-                <ul className="divide-y divide-pink-100 sm:hidden">
-                  {recentOrders.map((order) => (
-                    <li
-                      key={order.id}
-                      className="flex items-center justify-between gap-3 px-5 py-4"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-pink-100 text-[11px] font-bold text-pink-700">
-                          {order.initials}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[#5b2b3d]">
-                            {order.customerName}
-                          </p>
-                          <p className="mt-0.5 truncate text-xs text-[#9d6b82]">
-                            #{order.id} · {order.date} · {order.items} items
-                          </p>
-                        </div>
-                      </div>
-                      <p className="shrink-0 text-sm font-semibold text-[#831843]">
-                        {formatCurrency(order.total , currency)}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Desktop: table */}
-                <div className="hidden overflow-x-auto sm:block">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-gradient-to-r from-pink-500 to-rose-500 text-white">
-                      <tr>
-                        {["Order", "Customer", "Date", "Items", "Total"].map(
-                          (heading) => (
-                            <th key={heading} className="px-5 py-3 font-medium">
-                              {heading}
-                            </th>
-                          )
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {recentOrders.map((order) => (
-                        <tr
-                          key={order.id}
-                          className="border-b border-pink-50 transition last:border-0 hover:bg-pink-50/60"
-                        >
-                          <td className="px-5 py-3 font-medium text-[#5b2b3d]">
-                            #{order.id}
-                          </td>
-                          <td className="px-5 py-3">
-                            <div className="flex items-center gap-3">
-                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-pink-100 text-[10px] font-bold text-pink-700">
-                                {order.initials}
-                              </span>
-                              <span className="text-[#5b2b3d]">
-                                {order.customerName}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3 text-[#7c4a5e]">
-                            {order.date}
-                          </td>
-                          <td className="px-5 py-3 text-[#7c4a5e]">
-                            {order.items}
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3 font-semibold text-[#831843]">
-                            {formatCurrency(order.total , currency)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </>
+              <div className="p-5">
+                <h3 className="text-sm font-semibold text-[#831843]">
+                  Order Values
+                </h3>
+                <p className="mb-4 mt-1 text-xs text-[#9d6b82]">
+                  Total of the last 5 orders
+                </p>
+                <RecentOrdersChart data={recentOrders} currency={currency} />
+              </div>
             )}
           </section>
         </>
@@ -496,9 +436,7 @@ const currency = settings.currency;
         <p className="text-sm font-medium text-[#831843]">
           Storelo — Simplifying Your Store Management
         </p>
-        <p className="mt-1 text-xs text-[#9d6b82]">
-          Storelo admin
-        </p>
+        <p className="mt-1 text-xs text-[#9d6b82]">Storelo admin</p>
       </footer>
     </section>
   );

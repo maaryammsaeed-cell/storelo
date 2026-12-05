@@ -7,9 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "migrate:dry": "tsx scripts/migrate.ts --dry",
-    "migrate": "tsx scripts/migrate.ts",
-    "verify:db": "tsx scripts/verify-migration.ts",
     "reconcile:customers": "node --env-file=.env.local scripts/reconcile-customers.mjs",
     "reset:customers": "node --env-file=.env.local scripts/reset-customers.mjs",
     "fix:order-times": "node --env-file=.env.local scripts/fix-order-timestamps.mjs"
@@ -36,7 +33,6 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.2",
     "tailwindcss": "^4",
-    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

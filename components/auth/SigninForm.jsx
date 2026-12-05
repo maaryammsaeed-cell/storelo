@@ -62,14 +62,14 @@ export default function SigninForm() {
     : "/forgot-password";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-5" autoComplete="off">
       <AuthInput
         id="email"
         label="Email"
         type="email"
         value={email}
         onChange={(event) => setEmail(event.target.value)}
-        autoComplete="email"
+        autoComplete="off"
         disabled={loading}
         placeholder="you@example.com"
       />
@@ -80,7 +80,7 @@ export default function SigninForm() {
           label="Password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          autoComplete="current-password"
+          autoComplete="new-password"
           disabled={loading}
           placeholder="Your password"
         />

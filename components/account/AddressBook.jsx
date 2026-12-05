@@ -185,11 +185,11 @@ export default function AddressBook({ initialAddresses = [] }) {
                 className="rounded-2xl border border-[#e8e4dc] bg-white p-5 shadow-2xs"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#f4f1ea] text-[#1f2119]">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <h4 className="text-sm font-semibold text-[#1f2119]">
                           {address.label || "Home"}
@@ -201,21 +201,21 @@ export default function AddressBook({ initialAddresses = [] }) {
                         ) : null}
                       </div>
                       {address.fullName ? (
-                        <p className="mt-1 text-xs font-medium text-[#55524b]">
+                        <p className="mt-1 break-words text-xs font-medium text-[#55524b]">
                           {address.fullName}
                         </p>
                       ) : null}
-                      <p className="mt-0.5 text-xs text-[#55524b]">
+                      <p className="mt-0.5 break-words text-xs text-[#55524b]">
                         {[address.street, address.line2].filter(Boolean).join(", ")}
                       </p>
-                      <p className="text-xs text-[#55524b]">
+                      <p className="break-words text-xs text-[#55524b]">
                         {[address.city, address.state, address.postalCode]
                           .filter(Boolean)
                           .join(", ")}
                       </p>
                       {address.phone ? (
-                        <p className="mt-1 flex items-center gap-1 text-[11px] text-[#7d796f]">
-                          <Phone className="h-3 w-3" /> {address.phone}
+                        <p className="mt-1 flex items-center gap-1 break-words text-[11px] text-[#7d796f]">
+                          <Phone className="h-3 w-3 shrink-0" /> {address.phone}
                         </p>
                       ) : null}
                     </div>

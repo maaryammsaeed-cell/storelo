@@ -36,7 +36,7 @@ export async function POST(request, ctx) {
       _id: id,
       customerId: customer._id,
     })
-      .select("status")
+      .select("status paymentStatus")
       .lean();
 
     if (!found) {
@@ -54,7 +54,19 @@ export async function POST(request, ctx) {
       );
     }
 
-    // 4) Transaction — stock + order update
+    // 4) Paid order customer khud cancel nahi kar sakta — refund support se
+    if (found.paymentStatus === "Paid") {
+      return NextResponse.json(
+        {
+          error: "REFUND_REQUIRED",
+          message:
+            "This order is already paid. Please contact support to request a refund.",
+        },
+        { status: 409 }
+      );
+    }
+
+    // 5) Transaction — stock + order update
     const session = await mongoose.startSession();
 
     try {
@@ -67,6 +79,9 @@ export async function POST(request, ctx) {
         if (!order) fail(404, "NOT_FOUND", "Order not found.");
         if (!CANCELLABLE.includes(order.status)) {
           fail(409, "NOT_CANCELLABLE", "This order can no longer be cancelled.");
+        }
+        if (order.paymentStatus === "Paid") {
+          fail(409, "REFUND_REQUIRED", "This order is already paid. Please contact support to request a refund.");
         }
 
         // 5) Stock wapas

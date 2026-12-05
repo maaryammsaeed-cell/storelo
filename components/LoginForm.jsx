@@ -76,11 +76,11 @@ export default function LoginForm({ storeName = "Storelo", logo = "" }) {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+          <form onSubmit={handleSubmit} autoComplete="off" className="mt-8 space-y-5">
             {/* Email */}
             <div>
               <label
-                htmlFor="email"
+                htmlFor="admin-email"
                 className="mb-2 block text-sm font-medium text-[#1f2119]"
               >
                 Admin Email
@@ -88,12 +88,14 @@ export default function LoginForm({ storeName = "Storelo", logo = "" }) {
               <div className="flex items-center gap-3 rounded-xl border border-[#e5dccf] bg-white px-4 py-3 focus-within:border-[#ae7189] focus-within:ring-2 focus-within:ring-[#ae7189]/20">
                 <MailIcon className="h-5 w-5 shrink-0 text-[#9a9486]" />
                 <input
-                  id="email"
-                  type="email"
+                  id="admin-email"
+                  name="admin-email"
+                  type="text"
+                  inputMode="email"
+                  autoComplete="new-password"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  autoComplete="email"
                   className="w-full bg-transparent text-sm text-black outline-none"
                 />
               </div>
@@ -102,7 +104,7 @@ export default function LoginForm({ storeName = "Storelo", logo = "" }) {
             {/* Password */}
             <div>
               <label
-                htmlFor="password"
+                htmlFor="admin-password"
                 className="mb-2 block text-sm font-medium text-[#1f2119]"
               >
                 Password
@@ -110,12 +112,13 @@ export default function LoginForm({ storeName = "Storelo", logo = "" }) {
               <div className="flex items-center gap-3 rounded-xl border border-[#e5dccf] bg-white px-4 py-3 focus-within:border-[#ae7189] focus-within:ring-2 focus-within:ring-[#ae7189]/20">
                 <LockIcon className="h-5 w-5 shrink-0 text-[#9a9486]" />
                 <input
-                  id="password"
+                  id="admin-password"
+                  name="admin-password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  autoComplete="current-password"
                   className="w-full bg-transparent text-sm text-black outline-none"
                 />
                 <button

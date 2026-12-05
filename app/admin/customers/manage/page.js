@@ -469,11 +469,11 @@ export default function ManageCustomersPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="max-w-[220px] break-words px-4 py-3">
                         <p className="text-xs font-medium text-[#3f1d2e]">{cust.email}</p>
                         <p className="text-[11px] text-[#9d6b82]">{cust.phone || "No phone"}</p>
                       </td>
-                      <td className="px-4 py-3 capitalize text-[#5b2b3d]">
+                      <td className="max-w-[220px] break-words px-4 py-3 capitalize text-[#5b2b3d]">
                         <p className="text-xs font-medium">{cust.address?.city || "Unknown"}</p>
                         <p className="text-[11px] text-[#9d6b82]">{cust.address?.street || ""}</p>
                       </td>

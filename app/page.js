@@ -72,7 +72,7 @@ export default async function Home() {
 
   const settings = await getSettings();
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#F3EADF] font-sans">
+    <div className="relative flex min-h-screen flex-col overflow-clip bg-[#F3EADF] font-sans">
       {/* Hero jaisa soft glow — poore page par */}
       <div className="pointer-events-none absolute -left-40 top-[38%] h-[520px] w-[520px] rounded-full bg-[#EAD6D9]/40 blur-3xl" />
       <div className="pointer-events-none absolute -right-40 top-[62%] h-[480px] w-[480px] rounded-full bg-[#E3D0C9]/40 blur-3xl" />
@@ -114,8 +114,12 @@ export default async function Home() {
         </Suspense>
 
         <ServicesSection />
-        <LandingFooter footer={settings.footer} />
       </main>
+
+      <LandingFooter
+        storeName={settings.storeName}
+        supportEmail={settings.supportEmail}
+      />
     </div>
   );
 }

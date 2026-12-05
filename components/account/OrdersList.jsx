@@ -205,26 +205,6 @@ export default function OrdersList({ orders = [] }) {
   // Cancel Confirmation Modal State
   const [cancelModalOrder, setCancelModalOrder] = useState(null);
 
-  // Stats calculation
-  const stats = useMemo(() => {
-    let inProgress = 0;
-    let delivered = 0;
-    let cancelled = 0;
-
-    for (const o of orders) {
-      if (o.status === "Delivered") delivered++;
-      else if (o.status === "Cancelled") cancelled++;
-      else inProgress++;
-    }
-
-    return {
-      total: orders.length,
-      inProgress,
-      delivered,
-      cancelled,
-    };
-  }, [orders]);
-
   // Counts by filter
   const filterCounts = useMemo(() => {
     const counts = { all: orders.length };
@@ -399,100 +379,7 @@ export default function OrdersList({ orders = [] }) {
 
   return (
     <div className="space-y-6">
-      {/* 1. Quick Stats Dashboard Strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        <button
-          type="button"
-          onClick={() => {
-            setFilter("all");
-            setSearch("");
-          }}
-          className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-all ${
-            filter === "all" && !search
-              ? "border-[#b96d82] bg-[#fbf2f5] ring-2 ring-[#fbeaf0]"
-              : "border-[#e7e3da] bg-white hover:border-[#cfc9be]"
-          }`}
-        >
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#f4f1ea] text-[#3c3e2d]">
-            <Package className="h-5 w-5" strokeWidth={1.8} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xl font-bold text-[#1f2119]">{stats.total}</p>
-            <p className="truncate text-xs text-[#8b8679]">Total Orders</p>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setFilter("Processing");
-            setSearch("");
-          }}
-          className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-all ${
-            filter === "Processing" && !search
-              ? "border-[#b96d82] bg-[#fbf2f5] ring-2 ring-[#fbeaf0]"
-              : "border-[#e7e3da] bg-white hover:border-[#cfc9be]"
-          }`}
-        >
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700">
-            <Clock className="h-5 w-5" strokeWidth={1.8} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xl font-bold text-[#1f2119]">
-              {stats.inProgress}
-            </p>
-            <p className="truncate text-xs text-[#8b8679]">In Progress</p>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setFilter("Delivered");
-            setSearch("");
-          }}
-          className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-all ${
-            filter === "Delivered" && !search
-              ? "border-[#b96d82] bg-[#fbf2f5] ring-2 ring-[#fbeaf0]"
-              : "border-[#e7e3da] bg-white hover:border-[#cfc9be]"
-          }`}
-        >
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
-            <CheckCircle2 className="h-5 w-5" strokeWidth={1.8} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xl font-bold text-[#1f2119]">
-              {stats.delivered}
-            </p>
-            <p className="truncate text-xs text-[#8b8679]">Delivered</p>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setFilter("Cancelled");
-            setSearch("");
-          }}
-          className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-all ${
-            filter === "Cancelled" && !search
-              ? "border-[#b96d82] bg-[#fbf2f5] ring-2 ring-[#fbeaf0]"
-              : "border-[#e7e3da] bg-white hover:border-[#cfc9be]"
-          }`}
-        >
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-50 text-rose-700">
-            <XCircle className="h-5 w-5" strokeWidth={1.8} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xl font-bold text-[#1f2119]">
-              {stats.cancelled}
-            </p>
-            <p className="truncate text-xs text-[#8b8679]">Cancelled</p>
-          </div>
-        </button>
-      </div>
-
-      {/* 2. Search, Filter Pills & Sort Bar */}
+      {/* Search, Filter Pills & Sort Bar */}
       <div className="flex flex-col gap-3 rounded-2xl border border-[#e7e3da] bg-white p-3 sm:p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {/* Search box */}
@@ -614,7 +501,9 @@ export default function OrdersList({ orders = [] }) {
           };
 
           const canCancel =
-            order.status === "Processing" || order.status === "Pending Payment";
+            (order.status === "Processing" ||
+              order.status === "Pending Payment") &&
+            order.paymentStatus !== "Paid";
           const canTrack =
             order.status === "Shipped" || order.status === "Delivered";
           const canReorder = canTrack || order.status === "Cancelled";
@@ -786,7 +675,7 @@ export default function OrdersList({ orders = [] }) {
                           <span>Delivery Address</span>
                         </div>
                         {order.shippingAddress ? (
-                          <div className="mt-2 text-xs leading-relaxed text-[#5e5a50]">
+                          <div className="mt-2 break-words text-xs leading-relaxed text-[#5e5a50]">
                             <p className="font-medium text-[#1f2119]">
                               {order.shippingAddress.name}
                             </p>

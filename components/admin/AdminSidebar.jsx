@@ -69,16 +69,22 @@ const navItems = [
     { label: "Banners", href: "/admin/advertising/banners" },
   ],
 },
-  {
-    label: "Employees",
-    icon: "users",
-    baseHref: "/admin/employees",
-    subItems: [
-      { label: "Employee Role", href: "/admin/employee-roles" },
-      { label: "Employees List", href: "/admin/employees" },
-    ],
-  },
+   {
+        label: "Employees",
+        icon: "users",
+        baseHref: "/admin/employees",
+        subItems: [
+          { label: "Employee Role", href: "/admin/employee-roles" },
+          { label: "Add New", href: "/admin/employees/add" },
+          { label: "Employees List", href: "/admin/employees" },
+        ],
+      },
+  
   { label: "EXCLUSIVE SALE", href: "/admin/exclusive-sale", icon: "star" },
+  { label: "Customer Requests", href: "/admin/customer-requests", icon: "inbox" },
+  { label: "Subscribed Mail List", href: "/admin/subscribed-mails", icon: "mail" },
+  { type: "section", label: "Business Management" },
+  { label: "Collect Cash", href: "/admin/collect-cash", icon: "cash" },
   { label: "Notifications", href: "/admin/notifications", icon: "chart" },
   { label: "Settings", href: "/admin/settings", icon: "settings" },
 ];
@@ -165,6 +171,33 @@ function NavIcon({ name }) {
     );
   }
 
+  if (name === "inbox") {
+    return (
+      <svg {...props}>
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    );
+  }
+
+  if (name === "mail") {
+    return (
+      <svg {...props}>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m3 7 9 6 9-6" />
+      </svg>
+    );
+  }
+
+  if (name === "cash") {
+    return (
+      <svg {...props}>
+        <rect x="2" y="6" width="20" height="12" rx="2" />
+        <circle cx="12" cy="12" r="2.5" />
+        <path d="M6 12h.01M18 12h.01" />
+      </svg>
+    );
+  }
+
   if (name === "settings") {
     return (
       <svg {...props}>
@@ -246,6 +279,17 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
 
       <nav className="flex gap-1 overflow-x-auto px-3 pb-4 md:flex-col md:overflow-visible">
         {navItems.map((item) => {
+          if (item.type === "section") {
+            return (
+              <p
+                key={item.label}
+                className="hidden px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-pink-400 md:block"
+              >
+                {item.label}
+              </p>
+            );
+          }
+
           // If this is a page with sub-items (Products, Inventory, Orders, Customers)
           if (item.subItems) {
             const isSectionActive = isMenuActive(item, pathname);

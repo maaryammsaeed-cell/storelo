@@ -5,6 +5,7 @@ import { createOrder, listOrders } from "@/lib/repo/orders";
 import {
   normalizeOrderStatus,
   normalizePaymentStatus,
+  validateOrderRecord,
 } from "@/lib/orderStatus";
 
 async function getAdmin() {
@@ -58,6 +59,22 @@ export async function POST(request) {
       .slice(0, 2)
       .toUpperCase() || "CU";
 
+  // Naye order ka status + payment combination bhi valid hona chahiye
+  const nextStatus = normalizeOrderStatus(body.status);
+  const nextPaymentStatus = normalizePaymentStatus(body.paymentStatus);
+
+  const check = validateOrderRecord({
+    status: nextStatus,
+    paymentStatus: nextPaymentStatus,
+  });
+
+  if (!check.ok) {
+    return NextResponse.json(
+      { error: check.errors.join(" ") },
+      { status: 400 }
+    );
+  }
+
   try {
     const newOrder = await createOrder({
       // checkoutKey unique index hai — admin order ke liye bhi zaroori
@@ -73,10 +90,10 @@ export async function POST(request) {
       itemsCount: Number(body.itemsCount || 1),
       itemsSummary: itemsSummary || "Standard Store Item",
       totalAmount: Number(body.totalAmount || 0),
-      status: normalizeOrderStatus(body.status),
+      status: nextStatus,
       // Admin manually order banata hai to customer ka koi checkout method nahi hota
       paymentMethod: "Cash on Delivery",
-      paymentStatus: normalizePaymentStatus(body.paymentStatus),
+      paymentStatus: nextPaymentStatus,
       items: [],
     });
 

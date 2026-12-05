@@ -32,7 +32,25 @@ body {
 }
 /* ── Print / PDF export ─────────────────────────────── */
 @media print {
+  @page { size: A5; margin: 10mm; }
+
   body * { visibility: hidden; }
-  #print-area { position: absolute; left: 0; top: 0; width: 100%; visibility: visible; }
+
+  #print-area {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-height: none;      /* ← 85vh clip khatam */
+    overflow: visible;     /* ← scroll clip khatam */
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+    visibility: visible;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   #print-area * { visibility: visible; }
+  .no-print { display: none !important; }
 }

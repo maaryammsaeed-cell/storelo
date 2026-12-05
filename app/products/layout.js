@@ -13,7 +13,10 @@ export default async function ProductsLayout({ children }) {
     <div className="flex min-h-screen flex-col bg-[#fdfcf9]">
       <Landingnavbar storeName={settings.storeName} logo={settings.logo} />
       <main className="flex-1">{children}</main>
-      <LandingFooter footer={settings.footer} />
+      <LandingFooter
+        storeName={settings.storeName}
+        supportEmail={settings.supportEmail}
+      />
     </div>
   );
 }

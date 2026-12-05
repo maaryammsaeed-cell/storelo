@@ -47,7 +47,7 @@ export default function EmployeeRolesPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const [formOpen, setFormOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(createEmptyForm);
   const [formError, setFormError] = useState("");
@@ -112,8 +112,8 @@ export default function EmployeeRolesPage() {
   }
 
   function closeForm() {
-    setFormOpen(false);
     setEditingId(null);
+     setForm(createEmptyForm());
     setFormError("");
   }
 
