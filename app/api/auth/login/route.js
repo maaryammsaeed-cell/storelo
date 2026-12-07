@@ -54,6 +54,15 @@ export async function POST(request) {
     return response;
   } catch (error) {
     console.error("Login error:", error);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: "Server error",
+        debug: {
+          name: error?.name,
+          message: String(error?.message || error),
+        },
+      },
+      { status: 500 }
+    );
   }
 }
