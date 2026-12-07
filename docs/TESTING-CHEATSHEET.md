@@ -12,7 +12,7 @@
 |---|---|---|
 | 1 | MongoDB chalu ho | `Get-Process mongod` (nahi chale to MongoDB service start karein) |
 | 2 | Dev server | `npm run dev` |
-| 3 | Admin account | `node scripts/create-admin.mjs` → `admin@storelo.com` / `Admin123` |
+| 3 | Admin account | `node scripts/create-admin.mjs` → 
 | 4 | Browser | Chrome **normal** window = admin, **Incognito** = customer |
 | 5 | DevTools | `F12` → Console + Network (**Preserve log** on) + Application → Cookies |
 | 6 | Result file | `docs/TEST-PLAN.md` ki copy khol kar IDs ke saamne Pass/Fail likhein |

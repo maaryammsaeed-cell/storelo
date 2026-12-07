@@ -23,6 +23,11 @@
 # misc
 .DS_Store
 *.pem
+*.key
+*.p12
+*.pfx
+secrets*
+copy-to-atlas.js
 
 # debug
 npm-debug.log*

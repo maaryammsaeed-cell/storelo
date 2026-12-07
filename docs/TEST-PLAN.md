@@ -281,7 +281,7 @@ PowerShell example:
 ```powershell
 $s = New-Object Microsoft.PowerShell.Commands.WebRequestSession
 Invoke-RestMethod -Uri http://localhost:3000/api/auth/login -Method Post `
-  -Body (@{email="admin@storelo.com";password="Admin123"} | ConvertTo-Json) `
+`
   -ContentType "application/json" -WebSession $s
 Invoke-RestMethod -Uri http://localhost:3000/api/admin/orders -WebSession $s
 ```

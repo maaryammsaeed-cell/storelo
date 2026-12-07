@@ -11,10 +11,13 @@ param(
   [string]$BaseUrl = "http://localhost:3000",
   [string]$CustomerToken = "",
   [string]$AdminEmail = "admin@storelo.com",
-  [string]$AdminPassword = "Admin123"
+[string]$AdminPassword = ""
 )
 
 $script:Results = @()
+if (-not $AdminPassword) {
+  $AdminPassword = Read-Host "Admin password"
+}
 
 function CurlStatus {
   param(

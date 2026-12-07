@@ -16,8 +16,18 @@ if (!uri) {
 }
 
 // 👇 Ye aap ke login credentials hain — jo chahein likh sakti hain
-const email = "admin@storelo.com";
-const password = "Admin123";
+const email = process.env.ADMIN_EMAIL;
+const password = process.env.ADMIN_PASSWORD;
+
+if (!email || !password) {
+  console.error("ADMIN_EMAIL aur ADMIN_PASSWORD environment variables set karo.");
+  process.exit(1);
+}
+
+if (password.length < 12) {
+  console.error("Password kam az kam 12 characters ka hona chahiye.");
+  process.exit(1);
+}
 const name = "Storelo Admin";
 
 await mongoose.connect(uri);
