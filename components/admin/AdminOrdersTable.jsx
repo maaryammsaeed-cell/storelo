@@ -339,7 +339,8 @@ async function exportPDF() {
           <p className="mt-1 text-xs text-[#9d6b82]">Try adjusting your search.</p>
         </div>
       ) : (
-        <div className="admin-glass-card overflow-hidden">
+        <>
+        <div className="admin-glass-card hidden overflow-hidden md:block">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#9d6b82]">
@@ -460,6 +461,92 @@ async function exportPDF() {
             </table>
           </div>
         </div>
+
+        {/* Mobile: card list */}
+        <div className="admin-glass-card divide-y divide-white/50 md:hidden">
+          {currentItems.map((order, index) => (
+            <div key={order.id} className="space-y-3 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[#831843]">
+                    {columns.order ? order.orderNumber : `Order ${startIndex + index + 1}`}
+                  </p>
+                  {columns.customer && (
+                    <>
+                      <p className="mt-0.5 truncate text-xs font-medium text-[#3f1d2e]">
+                        {order.customer?.name || "—"}
+                      </p>
+                      <p className="truncate text-[11px] text-[#9d6b82]">
+                        {order.customer?.phone || order.customer?.email || ""}
+                      </p>
+                    </>
+                  )}
+                </div>
+
+                {columns.status && (
+                  <span
+                    className={`shrink-0 rounded-md border px-2 py-1 text-[10px] font-semibold ${
+                      STATUS_BADGE[order.status] || "bg-gray-100 text-gray-700 border-gray-200"
+                    }`}
+                  >
+                    {order.status}
+                  </span>
+                )}
+              </div>
+
+              {(columns.date || columns.total) && (
+                <dl className="grid grid-cols-2 gap-2 text-xs">
+                  {columns.date && (
+                    <div>
+                      <dt className="text-[#9d6b82]">Date</dt>
+                      <dd className="mt-0.5 text-[#3f1d2e]">
+                        {new Date(order.date).toLocaleDateString("en-US", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </dd>
+                    </div>
+                  )}
+
+                  {columns.total && (
+                    <div>
+                      <dt className="text-[#9d6b82]">Total</dt>
+                      <dd className="mt-0.5 font-semibold text-[#831843]">
+                        {formatPrice(order.totalAmount, currency)}
+                      </dd>
+                      <dd
+                        className={`text-[11px] font-medium ${
+                          order.paymentStatus === "Paid" ? "text-emerald-600" : "text-rose-500"
+                        }`}
+                      >
+                        {order.paymentStatus}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+
+              {columns.actions && (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setSelectedOrder(order)}
+                    className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-[#831843] transition hover:bg-white"
+                  >
+                    View Invoice
+                  </button>
+                  <Link
+                    href="/admin/orders/manage"
+                    className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-[#831843] transition hover:bg-white"
+                  >
+                    Manage
+                  </Link>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        </>
       )}
 
       {/* Pagination */}

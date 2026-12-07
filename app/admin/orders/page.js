@@ -343,7 +343,8 @@ export default function OrdersPage() {
         </div>
       ) : (
         /* Detailed Table */
-        <div className="admin-glass-card overflow-hidden">
+        <>
+        <div className="admin-glass-card hidden overflow-hidden md:block">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#831843]">
@@ -463,6 +464,91 @@ export default function OrdersPage() {
             </table>
           </div>
         </div>
+
+        {/* Mobile: order cards */}
+        <div className="admin-glass-card divide-y divide-white/50 md:hidden">
+          {currentItems.map((order) => {
+            const badge = getStatusBadge(order.status);
+            const formattedDate = new Date(order.date).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            });
+
+            return (
+              <div key={order.id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-[#831843]">{order.orderNumber}</p>
+                    <p className="text-[11px] text-[#9d6b82]">{formattedDate}</p>
+                  </div>
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badge.bg}`}
+                  >
+                    <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
+                    {order.status}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pink-100 text-xs font-bold text-[#831843]">
+                    {order.customer?.avatar || "CU"}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-[#831843]">
+                      {order.customer?.name || "—"}
+                    </p>
+                    <p className="truncate text-[11px] text-[#9d6b82]">{order.customer?.email}</p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-white/50 p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-lg bg-pink-100/60 px-2 py-0.5 text-[11px] font-semibold text-[#831843]">
+                      {order.itemsCount || 1} {order.itemsCount === 1 ? "item" : "items"}
+                    </span>
+                    <p className="font-bold text-[#831843]">
+                      {formatPrice(order.totalAmount, currency)}
+                    </p>
+                  </div>
+                  <p className="mt-1.5 line-clamp-2 text-xs text-[#5b2b3d]">
+                    {order.itemsSummary}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[#9d6b82]">
+                    <span>{order.paymentMethod}</span>
+                    <span>•</span>
+                    <span
+                      className={
+                        order.paymentStatus === "Paid"
+                          ? "font-medium text-emerald-600"
+                          : "font-medium text-rose-600"
+                      }
+                    >
+                      {order.paymentStatus}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOrder(order)}
+                    className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-[#831843] transition hover:bg-white"
+                  >
+                    Invoice
+                  </button>
+                  <Link
+                    href="/admin/orders/manage"
+                    className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-[#831843] transition hover:bg-white"
+                  >
+                    Manage
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        </>
       )}
 
       {/* Pagination Controls */}

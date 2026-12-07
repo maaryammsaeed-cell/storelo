@@ -421,82 +421,147 @@ export default function ProductsPage() {
         </div>
       ) : (
         /* Table View */
-        <div className="admin-glass-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#831843]">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Item</th>
-                  <th className="px-4 py-3 font-medium">Category</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium">Price</th>
-                  <th className="px-4 py-3 font-medium">Rating</th>
-                </tr>
-              </thead>
-              <tbody>
-                {currentItems.map((product) => {
-                  const stockState = getStockState(product, { allowBackorder });
-                  return (
-                  <tr
-                    key={product.id}
-                    className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
-                  >
-                    <td className="flex items-center gap-3 px-4 py-3">
-                      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-pink-100 bg-white p-1">
-                        <img
-                          src={product.image}
-                          alt={product.title}
-                          className="h-full w-full object-contain"
-                          onError={(e) => {
-                            e.currentTarget.src = "/images/products/tshirt.jpg";
-                          }}
-                        />
-                      </div>
-                      <span className="line-clamp-1 font-medium text-[#831843]">
-                        {product.title}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 capitalize text-[#5b2b3d]">
-                      {product.category}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                          stockState.state === "backorder"
-                            ? "bg-amber-50 text-amber-700"
-                            : stockState.canAddToCart
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-gray-100 text-gray-600"
-                        }`}
+        <>
+          <div className="hidden md:block">
+            <div className="admin-glass-card overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#831843]">
+                    <tr>
+                      <th className="px-4 py-3 font-medium">Item</th>
+                      <th className="px-4 py-3 font-medium">Category</th>
+                      <th className="px-4 py-3 font-medium">Status</th>
+                      <th className="px-4 py-3 font-medium">Price</th>
+                      <th className="px-4 py-3 font-medium">Rating</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {currentItems.map((product) => {
+                      const stockState = getStockState(product, { allowBackorder });
+                      return (
+                      <tr
+                        key={product.id}
+                        className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
                       >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            stockState.state === "backorder"
-                              ? "bg-amber-500"
-                              : stockState.canAddToCart
-                              ? "bg-emerald-500"
-                              : "bg-gray-400"
-                          }`}
-                        />
-                        {stockState.label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 font-semibold text-[#831843]">
-                      {formatPrice(product.price, currency)}
-                    </td>
-                    <td className="px-4 py-3 text-amber-500">
-                      ★ {Number(product.rating?.rate || 0).toFixed(1)}{" "}
-                      <span className="text-xs text-[#9d6b82]">
-                        ({product.rating?.count || 0})
-                      </span>
-                    </td>
-                  </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        <td className="flex items-center gap-3 px-4 py-3">
+                          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-pink-100 bg-white p-1">
+                            <img
+                              src={product.image}
+                              alt={product.title}
+                              className="h-full w-full object-contain"
+                              onError={(e) => {
+                                e.currentTarget.src = "/images/products/tshirt.jpg";
+                              }}
+                            />
+                          </div>
+                          <span className="line-clamp-1 font-medium text-[#831843]">
+                            {product.title}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 capitalize text-[#5b2b3d]">
+                          {product.category}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                              stockState.state === "backorder"
+                                ? "bg-amber-50 text-amber-700"
+                                : stockState.canAddToCart
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-gray-100 text-gray-600"
+                            }`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                stockState.state === "backorder"
+                                  ? "bg-amber-500"
+                                  : stockState.canAddToCart
+                                  ? "bg-emerald-500"
+                                  : "bg-gray-400"
+                              }`}
+                            />
+                            {stockState.label}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-[#831843]">
+                          {formatPrice(product.price, currency)}
+                        </td>
+                        <td className="px-4 py-3 text-amber-500">
+                          ★ {Number(product.rating?.rate || 0).toFixed(1)}{" "}
+                          <span className="text-xs text-[#9d6b82]">
+                            ({product.rating?.count || 0})
+                          </span>
+                        </td>
+                      </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-        </div>
+
+          {/* Mobile Cards View */}
+          <div className="admin-glass-card divide-y divide-white/50 overflow-hidden md:hidden">
+            {currentItems.map((product) => {
+              const stockState = getStockState(product, { allowBackorder });
+              return (
+                <div key={product.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <img
+                        src={product.image}
+                        alt={product.title}
+                        className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.src = "/images/products/tshirt.jpg";
+                        }}
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-[#831843]">
+                          {product.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs capitalize text-[#9d6b82]">
+                          {product.category}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                        stockState.state === "backorder"
+                          ? "bg-amber-50 text-amber-700"
+                          : stockState.canAddToCart
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-gray-100 text-gray-600"
+                      }`}
+                    >
+                      {stockState.label}
+                    </span>
+                  </div>
+
+                  <dl className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <dt className="text-[#9d6b82]">Price</dt>
+                      <dd className="mt-0.5 font-semibold text-[#831843]">
+                        {formatPrice(product.price, currency)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[#9d6b82]">Rating</dt>
+                      <dd className="mt-0.5 text-amber-500">
+                        ★ {Number(product.rating?.rate || 0).toFixed(1)}{" "}
+                        <span className="text-[#9d6b82]">
+                          ({product.rating?.count || 0})
+                        </span>
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              );
+            })}
+          </div>
+        </>
       )}
 
       {/* Pagination Controls */}

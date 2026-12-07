@@ -741,71 +741,127 @@ export default function ManageProductsPage() {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
-                <tr>
-                  <th className="px-4 py-2.5 font-medium">Product</th>
-                  <th className="px-4 py-2.5 font-medium">Price</th>
-                  <th className="px-4 py-2.5 font-medium">Stock</th>
-                  <th className="px-4 py-2.5 font-medium">New In Order</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {newInProducts.map((p) => (
-                  <tr
-                    key={p.id}
-                    className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={p.image}
-                          alt={p.title}
-                          className="h-10 w-10 rounded-lg border border-pink-100 object-cover"
-                        />
-                        <span className="font-medium text-[#831843]">
-                          {p.title}
-                        </span>
-                      </div>
-                    </td>
-
-                    <td className="px-4 py-3 text-[#5b2b3d]">
-                      {formatPrice(p.price, currency)}
-                    </td>
-
-                    <td className="px-4 py-3 text-[#5b2b3d]">
-                      {p.stock ?? "—"}
-                    </td>
-
-                    <td className="px-4 py-3 text-[#5b2b3d]">
-                      {p.newInOrder ?? 0}
-                    </td>
-
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => openEditForm(p)}
-                          className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-[#831843]"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => removeFromNewIn(p)}
-                          className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-rose-600"
-                        >
-                          Remove from New In
-                        </button>
-                      </div>
-                    </td>
+          <div className="hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
+                  <tr>
+                    <th className="px-4 py-2.5 font-medium">Product</th>
+                    <th className="px-4 py-2.5 font-medium">Price</th>
+                    <th className="px-4 py-2.5 font-medium">Stock</th>
+                    <th className="px-4 py-2.5 font-medium">New In Order</th>
+                    <th className="px-4 py-2.5 text-right font-medium">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {newInProducts.map((p) => (
+                    <tr
+                      key={p.id}
+                      className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
+                    >
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={p.image}
+                            alt={p.title}
+                            className="h-10 w-10 rounded-lg border border-pink-100 object-cover"
+                          />
+                          <span className="font-medium text-[#831843]">
+                            {p.title}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3 text-[#5b2b3d]">
+                        {formatPrice(p.price, currency)}
+                      </td>
+
+                      <td className="px-4 py-3 text-[#5b2b3d]">
+                        {p.stock ?? "—"}
+                      </td>
+
+                      <td className="px-4 py-3 text-[#5b2b3d]">
+                        {p.newInOrder ?? 0}
+                      </td>
+
+                      <td className="px-4 py-3">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditForm(p)}
+                            className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-[#831843]"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeFromNewIn(p)}
+                            className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-rose-600"
+                          >
+                            Remove from New In
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Mobile Cards View */}
+          <div className="divide-y divide-white/50 md:hidden">
+            {newInProducts.map((p) => (
+              <div key={p.id} className="space-y-3 p-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#831843]">
+                      {p.title}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-[#9d6b82]">
+                      New In Order: {p.newInOrder ?? 0}
+                    </p>
+                  </div>
+                </div>
+
+                <dl className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <dt className="text-[#9d6b82]">Price</dt>
+                    <dd className="mt-0.5 text-[#3f1d2e]">
+                      {formatPrice(p.price, currency)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#9d6b82]">Stock</dt>
+                    <dd className="mt-0.5 text-[#3f1d2e]">{p.stock ?? "—"}</dd>
+                  </div>
+                </dl>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEditForm(p)}
+                    className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-[#831843] transition hover:bg-white"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeFromNewIn(p)}
+                    className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-rose-600 transition hover:bg-white"
+                  >
+                    Remove from New In
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -833,88 +889,164 @@ export default function ManageProductsPage() {
             <p className="text-xs text-[#9d6b82]">data/db/products.json</p>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#831843]">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Product</th>
-                  <th className="px-4 py-3 font-medium">Category</th>
-                  <th className="px-4 py-3 font-medium">Price</th>
-                  <th className="px-4 py-3 font-medium">Stock</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 text-right font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activeProducts.map((product) => {
-                  const badge = getStatusBadge(
-                    product.status,
-                    product.stock,
-                    product.allowBackorder,
-                    storeAllowBackorder
-                  );
-                  return (
-                    <tr
-                      key={product.id}
-                      className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
-                    >
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-pink-100 bg-white p-1">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={product.image}
-                              alt={product.title}
-                              className="h-full w-full object-contain"
-                              onError={(event) => {
-                                event.currentTarget.src = "/images/products/tshirt.jpg";
-                              }}
-                            />
+          <div className="hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#831843]">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">Product</th>
+                    <th className="px-4 py-3 font-medium">Category</th>
+                    <th className="px-4 py-3 font-medium">Price</th>
+                    <th className="px-4 py-3 font-medium">Stock</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 text-right font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeProducts.map((product) => {
+                    const badge = getStatusBadge(
+                      product.status,
+                      product.stock,
+                      product.allowBackorder,
+                      storeAllowBackorder
+                    );
+                    return (
+                      <tr
+                        key={product.id}
+                        className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
+                      >
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-pink-100 bg-white p-1">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={product.image}
+                                alt={product.title}
+                                className="h-full w-full object-contain"
+                                onError={(event) => {
+                                  event.currentTarget.src = "/images/products/tshirt.jpg";
+                                }}
+                              />
+                            </div>
+                            <span className="font-medium text-[#831843]">
+                              {product.title}
+                            </span>
                           </div>
-                          <span className="font-medium text-[#831843]">
-                            {product.title}
+                        </td>
+                        <td className="px-4 py-3 capitalize text-[#5b2b3d]">
+                          {product.category || "General"}
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-[#831843]">
+                          {formatPrice(product.price, currency)}
+                        </td>
+                        <td className="px-4 py-3 text-[#5b2b3d]">
+                          {Number(product.stock || 0)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.className}`}
+                          >
+                            {badge.label}
                           </span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 capitalize text-[#5b2b3d]">
-                        {product.category || "General"}
-                      </td>
-                      <td className="px-4 py-3 font-semibold text-[#831843]">
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openEditForm(product)}
+                              className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-[#831843]"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openDeleteModal(product)}
+                              className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-rose-600"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Mobile Cards View */}
+          <div className="divide-y divide-white/50 md:hidden">
+            {activeProducts.map((product) => {
+              const badge = getStatusBadge(
+                product.status,
+                product.stock,
+                product.allowBackorder,
+                storeAllowBackorder
+              );
+              return (
+                <div key={product.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={product.image}
+                        alt={product.title}
+                        className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                        onError={(event) => {
+                          event.currentTarget.src = "/images/products/tshirt.jpg";
+                        }}
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-[#831843]">
+                          {product.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs capitalize text-[#9d6b82]">
+                          {product.category || "General"}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`max-w-[50%] shrink-0 rounded-full px-2.5 py-0.5 text-right text-xs font-medium ${badge.className}`}
+                    >
+                      {badge.label}
+                    </span>
+                  </div>
+
+                  <dl className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <dt className="text-[#9d6b82]">Price</dt>
+                      <dd className="mt-0.5 font-semibold text-[#831843]">
                         {formatPrice(product.price, currency)}
-                      </td>
-                      <td className="px-4 py-3 text-[#5b2b3d]">
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[#9d6b82]">Stock</dt>
+                      <dd className="mt-0.5 text-[#3f1d2e]">
                         {Number(product.stock || 0)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.className}`}
-                        >
-                          {badge.label}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditForm(product)}
-                            className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-[#831843]"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openDeleteModal(product)}
-                            className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-rose-600"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openEditForm(product)}
+                      className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-[#831843] transition hover:bg-white"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openDeleteModal(product)}
+                      className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-rose-600 transition hover:bg-white"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -928,32 +1060,60 @@ export default function ManageProductsPage() {
             </p>
           </div>
 
-          <table className="w-full text-left text-sm">
-            <tbody>
-              {deletedProducts.map((product) => (
-                <tr
-                  key={product.id}
-                  className="border-b border-white/50 last:border-b-0 transition hover:bg-white/35"
-                >
-                  <td className="px-4 py-3 font-medium text-[#831843]">
+          <div className="hidden md:block">
+            <table className="w-full text-left text-sm">
+              <tbody>
+                {deletedProducts.map((product) => (
+                  <tr
+                    key={product.id}
+                    className="border-b border-white/50 last:border-b-0 transition hover:bg-white/35"
+                  >
+                    <td className="px-4 py-3 font-medium text-[#831843]">
+                      {product.title}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[#9d6b82]">
+                      {product.deletedAt ? new Date(product.deletedAt).toLocaleString() : ""}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => handleRestore(product)}
+                        className="rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition"
+                      >
+                        Restore
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Cards View */}
+          <div className="divide-y divide-white/50 md:hidden">
+            {deletedProducts.map((product) => (
+              <div key={product.id} className="space-y-3 p-4">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[#831843]">
                     {product.title}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-[#9d6b82]">
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-[#9d6b82]">
                     {product.deletedAt ? new Date(product.deletedAt).toLocaleString() : ""}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => handleRestore(product)}
-                      className="rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition"
-                    >
-                      Restore
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleRestore(product)}
+                    className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-emerald-700 transition hover:bg-white"
+                  >
+                    Restore
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

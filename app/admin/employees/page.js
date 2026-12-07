@@ -159,7 +159,7 @@ export default function EmployeesPage() {
             />
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="border-b border-white/60 bg-white/40 text-xs uppercase tracking-wide text-[#831843]">
                 <tr>
@@ -209,6 +209,65 @@ export default function EmployeesPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile cards */}
+          <div className="divide-y divide-white/50 md:hidden">
+            {filtered.map((item) => (
+              <div key={item.id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#831843]">
+                      {displayName(item)}
+                    </p>
+                    <p className="mt-0.5 break-all text-xs text-[#9d6b82]">
+                      {item.email || "—"}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      item.status === "Active"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-rose-50 text-rose-700"
+                    }`}
+                  >
+                    {item.status || "Active"}
+                  </span>
+                </div>
+
+                <dl className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <dt className="text-[#9d6b82]">Phone</dt>
+                    <dd className="mt-0.5 break-all text-[#3f1d2e]">
+                      {item.phone || "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#9d6b82]">Role</dt>
+                    <dd className="mt-0.5 text-[#3f1d2e]">
+                      {item.roleName || "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#9d6b82]">Added</dt>
+                    <dd className="mt-0.5 text-[#3f1d2e]">
+                      {formatDate(item.createdAt)}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => remove(item)}
+                    disabled={deletingId === item.id}
+                    className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-rose-600 transition hover:bg-white disabled:opacity-50"
+                  >
+                    {deletingId === item.id ? "Deleting..." : "Delete"}
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
 
           {filtered.length === 0 ? (

@@ -544,7 +544,8 @@ export default function ManageOrdersPage() {
           </p>
         </div>
       ) : (
-        <div className="admin-glass-card overflow-hidden">
+        <>
+        <div className="admin-glass-card hidden overflow-hidden md:block">
           <div className="flex items-center justify-between border-b border-white/60 px-5 py-3.5">
             <p className="text-sm font-semibold text-[#831843]">
               {orders.length} orders
@@ -660,6 +661,98 @@ export default function ManageOrdersPage() {
             </table>
           </div>
         </div>
+
+        {/* Mobile: order cards */}
+        <div className="admin-glass-card divide-y divide-white/50 md:hidden">
+          {orders.map((order) => {
+            const avatar =
+              order.customer?.avatar ||
+              (order.customer?.name || "CU").slice(0, 2).toUpperCase();
+
+            return (
+              <div key={order.id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-[#831843]">{order.orderNumber}</p>
+                    <p className="text-[11px] text-[#9d6b82]">
+                      {order.date
+                        ? new Date(order.date).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                          })
+                        : "—"}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${getStatusBadge(
+                      order.status
+                    )}`}
+                  >
+                    {order.status}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pink-100 text-xs font-bold text-[#831843]">
+                    {avatar}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-[#831843]">
+                      {order.customer?.name || "—"}
+                    </p>
+                    <p className="truncate text-[11px] text-[#9d6b82]">
+                      {order.customer?.email}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-white/50 p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-lg bg-pink-100/70 px-2 py-0.5 text-[11px] font-semibold text-[#831843]">
+                      {order.itemsCount || 1} items
+                    </span>
+                    <p className="font-semibold text-[#831843]">
+                      {formatPrice(order.totalAmount, currency)}
+                    </p>
+                  </div>
+                  <p className="mt-1.5 line-clamp-2 text-xs text-[#5b2b3d]">
+                    {order.itemsSummary}
+                  </p>
+                  <p className="mt-1.5 text-[11px] text-[#9d6b82]">
+                    {order.paymentMethod} •{" "}
+                    <span
+                      className={
+                        order.paymentStatus === "Paid"
+                          ? "font-medium text-emerald-600"
+                          : "font-medium text-amber-600"
+                      }
+                    >
+                      {order.paymentStatus}
+                    </span>
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEditForm(order)}
+                    className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-[#831843] transition hover:bg-white"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(order)}
+                    className="flex-1 rounded-lg border border-rose-200/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-rose-600 transition hover:bg-white"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        </>
       )}
     </section>
   );

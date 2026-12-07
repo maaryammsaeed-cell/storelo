@@ -241,59 +241,113 @@ export default function SubscribedMailsPage() {
         </div>
       ) : (
         <div className="admin-glass-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[600px] text-left text-sm">
-              <thead className="border-b border-white/60 bg-white/40 text-xs uppercase tracking-wider text-[#7c4a5e]">
-                <tr>
-                  <th className="px-5 py-3.5 font-semibold">#</th>
-                  <th className="px-5 py-3.5 font-semibold">Email Address</th>
-                  <th className="px-5 py-3.5 font-semibold">Source</th>
-                  <th className="px-5 py-3.5 font-semibold">Status</th>
-                  <th className="px-5 py-3.5 font-semibold">Subscribed On</th>
-                  <th className="px-5 py-3.5 text-right font-semibold">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/50">
-                {filtered.map((item, idx) => (
-                  <tr key={item.id} className="transition hover:bg-white/35">
-                    <td className="px-5 py-3.5 text-xs text-[#9d6b82]">
-                      {idx + 1}
-                    </td>
-                    <td className="px-5 py-3.5 font-medium text-[#3f1d2e]">
-                      <a
-                        href={`mailto:${item.email}`}
-                        className="hover:text-[#831843] hover:underline"
-                      >
-                        {item.email}
-                      </a>
-                    </td>
-                    <td className="px-5 py-3.5 text-xs uppercase tracking-wider text-[#7c4a5e]">
-                      {item.source || "footer"}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                        {item.status || "Subscribed"}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-[#7c4a5e]">
-                      {formatDate(item.createdAt)}
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(item.id)}
-                        disabled={deletingId === item.id}
-                        aria-label={`Remove ${item.email}`}
-                        className="admin-glass-pill inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-red-600 disabled:opacity-50"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Remove
-                      </button>
-                    </td>
+          <div className="hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[600px] text-left text-sm">
+                <thead className="border-b border-white/60 bg-white/40 text-xs uppercase tracking-wider text-[#7c4a5e]">
+                  <tr>
+                    <th className="px-5 py-3.5 font-semibold">#</th>
+                    <th className="px-5 py-3.5 font-semibold">Email Address</th>
+                    <th className="px-5 py-3.5 font-semibold">Source</th>
+                    <th className="px-5 py-3.5 font-semibold">Status</th>
+                    <th className="px-5 py-3.5 font-semibold">Subscribed On</th>
+                    <th className="px-5 py-3.5 text-right font-semibold">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-white/50">
+                  {filtered.map((item, idx) => (
+                    <tr key={item.id} className="transition hover:bg-white/35">
+                      <td className="px-5 py-3.5 text-xs text-[#9d6b82]">
+                        {idx + 1}
+                      </td>
+                      <td className="px-5 py-3.5 font-medium text-[#3f1d2e]">
+                        <a
+                          href={`mailto:${item.email}`}
+                          className="hover:text-[#831843] hover:underline"
+                        >
+                          {item.email}
+                        </a>
+                      </td>
+                      <td className="px-5 py-3.5 text-xs uppercase tracking-wider text-[#7c4a5e]">
+                        {item.source || "footer"}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                          {item.status || "Subscribed"}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-[#7c4a5e]">
+                        {formatDate(item.createdAt)}
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(item.id)}
+                          disabled={deletingId === item.id}
+                          aria-label={`Remove ${item.email}`}
+                          className="admin-glass-pill inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-red-600 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Mobile cards */}
+          <div className="divide-y divide-white/50 md:hidden">
+            {filtered.map((item, idx) => (
+              <div key={item.id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <a
+                      href={`mailto:${item.email}`}
+                      className="block break-all text-sm font-semibold text-[#831843] hover:underline"
+                    >
+                      {item.email}
+                    </a>
+                    <p className="mt-0.5 truncate text-xs text-[#9d6b82]">
+                      #{idx + 1} · {item.source || "footer"}
+                    </p>
+                  </div>
+                  <span className="inline-flex shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                    {item.status || "Subscribed"}
+                  </span>
+                </div>
+
+                <dl className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <dt className="text-[#9d6b82]">Subscribed On</dt>
+                    <dd className="mt-0.5 text-[#3f1d2e]">
+                      {formatDate(item.createdAt)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#9d6b82]">Source</dt>
+                    <dd className="mt-0.5 uppercase tracking-wider text-[#3f1d2e]">
+                      {item.source || "footer"}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(item.id)}
+                    disabled={deletingId === item.id}
+                    aria-label={`Remove ${item.email}`}
+                    className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-red-600 transition hover:bg-white disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {deletingId === item.id ? "Removing..." : "Remove"}
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}

@@ -161,8 +161,9 @@ export default function DeliverymanListPage() {
       </div>
 
       {/* Table */}
-      <div className="admin-glass-card overflow-x-auto">
-        <table className="w-full min-w-[820px] text-left text-sm">
+      <div className="admin-glass-card overflow-hidden">
+        <div className="hidden overflow-x-auto md:block">
+          <table className="w-full min-w-[820px] text-left text-sm">
           <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
             <tr>
               <th className="px-4 py-3 font-medium">Delivery Man</th>
@@ -254,6 +255,83 @@ export default function DeliverymanListPage() {
             )}
           </tbody>
         </table>
+        </div>
+
+        {/* Mobile cards */}
+        <div className="divide-y divide-white/50 md:hidden">
+          {loading ? (
+            <p className="px-4 py-10 text-center text-sm text-[#9d6b82]">
+              Loading delivery men...
+            </p>
+          ) : filtered.length === 0 ? (
+            <p className="px-4 py-10 text-center text-sm text-[#9d6b82]">
+              {deliverymen.length === 0
+                ? "No delivery men yet. Click “Add Delivery Man” to create the first profile."
+                : "No delivery men match your search."}
+            </p>
+          ) : (
+            filtered.map((item) => (
+              <div key={item.id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#831843]">
+                      {displayName(item)}
+                    </p>
+                    <p className="mt-0.5 break-all text-xs text-[#9d6b82]">
+                      {item.email}
+                    </p>
+                    {item.phone ? (
+                      <p className="mt-0.5 text-xs text-[#9d6b82]">
+                        {item.phone}
+                      </p>
+                    ) : null}
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                      item.status === "Active"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {item.status || "Active"}
+                  </span>
+                </div>
+
+                <dl className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <dt className="text-[#9d6b82]">Identity</dt>
+                    <dd className="mt-0.5 text-[#3f1d2e]">
+                      {item.identityType || "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#9d6b82]">Number</dt>
+                    <dd className="mt-0.5 break-all text-[#3f1d2e]">
+                      {item.identityNumber || "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#9d6b82]">Added</dt>
+                    <dd className="mt-0.5 text-[#3f1d2e]">
+                      {formatDate(item.createdAt)}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => remove(item)}
+                    disabled={deletingId === item.id}
+                    className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-rose-600 transition hover:bg-white disabled:opacity-50"
+                  >
+                    {deletingId === item.id ? "Deleting..." : "Delete"}
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </div>
 
       {!loading && filtered.length > 0 ? (

@@ -430,56 +430,111 @@ export default function ExclusiveSalePage() {
             No products in Exclusive Sale yet. Add from the list below.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
-                <tr>
-                  <th className="px-4 py-2.5 font-medium">Order</th>
-                  <th className="px-4 py-2.5 font-medium">Product</th>
-                  <th className="px-4 py-2.5 font-medium">Price</th>
-                  <th className="px-4 py-2.5 font-medium">Stock</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {selected.map((product) => (
-                  <tr key={product.id} className="border-b border-white/50 last:border-0 transition hover:bg-white/35">
-                    <td className="px-4 py-3">
-                      <input
-                        type="number" min="0"
-                        value={orderDraft[product.id] ?? product.heroOrder ?? 0}
-                        onChange={(e) => changeOrder(product, e.target.value)}
-                        onBlur={() => saveOrder(product)}
-                        onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                        className="admin-glass-input w-20 px-2.5 py-1 text-sm text-[#3f1d2e] outline-none"
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={product.image} alt={product.title} className="h-10 w-10 rounded-lg border border-white/80 object-cover" />
-                        <span className="font-medium text-[#831843]">{product.title}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-[#5b2b3d]">{formatPrice(product.price, currency)}</td>
-                    <td className="px-4 py-3 text-[#5b2b3d]">{product.stock ?? "—"}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end">
-                        <button
-                          type="button"
-                          onClick={() => removeFromSale(product)}
-                          disabled={Boolean(savingId)}
-                          className="admin-glass-pill px-3 py-1 text-xs font-medium text-rose-600 disabled:opacity-50"
-                        >
-                          {savingId === product.id ? "Removing..." : "Remove"}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className="hidden md:block">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
+                    <tr>
+                      <th className="px-4 py-2.5 font-medium">Order</th>
+                      <th className="px-4 py-2.5 font-medium">Product</th>
+                      <th className="px-4 py-2.5 font-medium">Price</th>
+                      <th className="px-4 py-2.5 font-medium">Stock</th>
+                      <th className="px-4 py-2.5 text-right font-medium">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selected.map((product) => (
+                      <tr key={product.id} className="border-b border-white/50 last:border-0 transition hover:bg-white/35">
+                        <td className="px-4 py-3">
+                          <input
+                            type="number" min="0"
+                            value={orderDraft[product.id] ?? product.heroOrder ?? 0}
+                            onChange={(e) => changeOrder(product, e.target.value)}
+                            onBlur={() => saveOrder(product)}
+                            onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                            className="admin-glass-input w-20 px-2.5 py-1 text-sm text-[#3f1d2e] outline-none"
+                          />
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={product.image} alt={product.title} className="h-10 w-10 rounded-lg border border-white/80 object-cover" />
+                            <span className="font-medium text-[#831843]">{product.title}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-[#5b2b3d]">{formatPrice(product.price, currency)}</td>
+                        <td className="px-4 py-3 text-[#5b2b3d]">{product.stock ?? "—"}</td>
+                        <td className="px-4 py-3">
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => removeFromSale(product)}
+                              disabled={Boolean(savingId)}
+                              className="admin-glass-pill px-3 py-1 text-xs font-medium text-rose-600 disabled:opacity-50"
+                            >
+                              {savingId === product.id ? "Removing..." : "Remove"}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Mobile cards */}
+            <div className="divide-y divide-white/50 md:hidden">
+              {selected.map((product) => (
+                <div key={product.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={product.image} alt={product.title} className="h-10 w-10 shrink-0 rounded-lg border border-white/80 object-cover" />
+                      <p className="truncate text-sm font-semibold text-[#831843]" title={product.title}>
+                        {product.title}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-sm font-semibold text-[#831843]">
+                      {formatPrice(product.price, currency)}
+                    </span>
+                  </div>
+
+                  <dl className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <dt className="text-[#9d6b82]">Order</dt>
+                      <dd className="mt-1">
+                        <input
+                          type="number" min="0"
+                          value={orderDraft[product.id] ?? product.heroOrder ?? 0}
+                          onChange={(e) => changeOrder(product, e.target.value)}
+                          onBlur={() => saveOrder(product)}
+                          onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                          className="admin-glass-input w-full px-2.5 py-1 text-sm text-[#3f1d2e] outline-none"
+                        />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[#9d6b82]">Stock</dt>
+                      <dd className="mt-0.5 text-[#3f1d2e]">{product.stock ?? "—"}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => removeFromSale(product)}
+                      disabled={Boolean(savingId)}
+                      className="flex-1 rounded-lg border border-white/70 bg-white/70 px-3 py-2 text-center text-xs font-semibold text-rose-600 transition hover:bg-white disabled:opacity-50"
+                    >
+                      {savingId === product.id ? "Removing..." : "Remove"}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
 

@@ -503,108 +503,185 @@ export default function InventoryPage() {
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-left text-sm">
-                    <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
-                      <tr>
-                        {["Product", "Price", "Rating", "Stock", "Status"].map(
-                          (heading) => (
-                            <th
-                              key={heading}
-                              className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider"
+                <div className="hidden md:block">
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[640px] text-left text-sm">
+                      <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
+                        <tr>
+                          {["Product", "Price", "Rating", "Stock", "Status"].map(
+                            (heading) => (
+                              <th
+                                key={heading}
+                                className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider"
+                              >
+                                {heading}
+                              </th>
+                            )
+                          )}
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {currentItems.map((product) => {
+                          const stockState = getStockState(product, stockOptions);
+                          const statusStyle =
+                            STATUS_STYLES[stockState.state] ||
+                            STATUS_STYLES.unavailable;
+                          const stock = stockState.stock;
+                          const barWidth = Number.isFinite(stock)
+                            ? Math.min(Math.max(stock, 0), 100)
+                            : 0;
+
+                          return (
+                            <tr
+                              key={product.id}
+                              className="border-b border-white/50 transition last:border-0 hover:bg-white/35"
                             >
-                              {heading}
-                            </th>
-                          )
-                        )}
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {currentItems.map((product) => {
-                        const stockState = getStockState(product, stockOptions);
-                        const statusStyle =
-                          STATUS_STYLES[stockState.state] ||
-                          STATUS_STYLES.unavailable;
-                        const stock = stockState.stock;
-                        const barWidth = Number.isFinite(stock)
-                          ? Math.min(Math.max(stock, 0), 100)
-                          : 0;
-
-                        return (
-                          <tr
-                            key={product.id}
-                            className="border-b border-white/50 transition last:border-0 hover:bg-white/35"
-                          >
-                            <td className="px-4 py-3">
-                              <div className="flex items-center gap-3">
-                                <img
-                                  src={product.image}
-                                  alt={product.title}
-                                  loading="lazy"
-                                  className="h-11 w-11 shrink-0 rounded-xl border border-[#f0e2d0] bg-white object-contain p-1"
-                                  onError={(event) => {
-                                    event.currentTarget.src =
-                                      "/images/products/tshirt.jpg";
-                                  }}
-                                />
-                                <div className="min-w-0">
-                                  <p
-                                    className="max-w-[220px] truncate font-medium text-[#5b2b3d]"
-                                    title={product.title}
-                                  >
-                                    {product.title}
-                                  </p>
-                                  <p className="mt-0.5 text-[11px] capitalize text-[#9d6b82]">
-                                    {product.category}
-                                  </p>
+                              <td className="px-4 py-3">
+                                <div className="flex items-center gap-3">
+                                  <img
+                                    src={product.image}
+                                    alt={product.title}
+                                    loading="lazy"
+                                    className="h-11 w-11 shrink-0 rounded-xl border border-[#f0e2d0] bg-white object-contain p-1"
+                                    onError={(event) => {
+                                      event.currentTarget.src =
+                                        "/images/products/tshirt.jpg";
+                                    }}
+                                  />
+                                  <div className="min-w-0">
+                                    <p
+                                      className="max-w-[220px] truncate font-medium text-[#5b2b3d]"
+                                      title={product.title}
+                                    >
+                                      {product.title}
+                                    </p>
+                                    <p className="mt-0.5 text-[11px] capitalize text-[#9d6b82]">
+                                      {product.category}
+                                    </p>
+                                  </div>
                                 </div>
-                              </div>
-                            </td>
+                              </td>
 
-                            <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#831843]">
+                              <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#831843]">
+                                {formatPrice(product.price, currency)}
+                              </td>
+
+                              <td className="whitespace-nowrap px-4 py-3 text-[#7c4a5e]">
+                                <span className="text-amber-500">★</span>{" "}
+                                {Number(product.rating?.rate || 0).toFixed(1)}
+                                <span className="ml-1 text-[11px] text-[#9d6b82]">
+                                  ({product.rating?.count || 0})
+                                </span>
+                              </td>
+
+                              <td className="px-4 py-3">
+                                <div className="flex items-center gap-2.5">
+                                  <span
+                                    className={`w-8 text-right font-semibold ${statusStyle.text}`}
+                                  >
+                                    {stock ?? "—"}
+                                  </span>
+                                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-pink-50">
+                                    <div
+                                      className={`h-full rounded-full ${statusStyle.bar}`}
+                                      style={{ width: `${barWidth}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </td>
+
+                              <td className="px-4 py-3">
+                                <span
+                                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium ${statusStyle.badge}`}
+                                >
+                                  <span
+                                    className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
+                                  />
+                                  {stockState.label}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Mobile cards */}
+                <div className="divide-y divide-white/50 md:hidden">
+                  {currentItems.map((product) => {
+                    const stockState = getStockState(product, stockOptions);
+                    const statusStyle =
+                      STATUS_STYLES[stockState.state] ||
+                      STATUS_STYLES.unavailable;
+
+                    return (
+                      <div key={product.id} className="space-y-3 p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <img
+                              src={product.image}
+                              alt={product.title}
+                              loading="lazy"
+                              className="h-11 w-11 shrink-0 rounded-xl border border-[#f0e2d0] bg-white object-contain p-1"
+                              onError={(event) => {
+                                event.currentTarget.src =
+                                  "/images/products/tshirt.jpg";
+                              }}
+                            />
+                            <div className="min-w-0">
+                              <p
+                                className="truncate text-sm font-semibold text-[#831843]"
+                                title={product.title}
+                              >
+                                {product.title}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs capitalize text-[#9d6b82]">
+                                {product.category}
+                              </p>
+                            </div>
+                          </div>
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium ${statusStyle.badge}`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
+                            />
+                            {stockState.label}
+                          </span>
+                        </div>
+
+                        <dl className="grid grid-cols-2 gap-2 text-xs">
+                          <div>
+                            <dt className="text-[#9d6b82]">Price</dt>
+                            <dd className="mt-0.5 font-semibold text-[#3f1d2e]">
                               {formatPrice(product.price, currency)}
-                            </td>
-
-                            <td className="whitespace-nowrap px-4 py-3 text-[#7c4a5e]">
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-[#9d6b82]">Stock</dt>
+                            <dd
+                              className={`mt-0.5 font-semibold ${statusStyle.text}`}
+                            >
+                              {stockState.stock ?? "—"}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-[#9d6b82]">Rating</dt>
+                            <dd className="mt-0.5 text-[#3f1d2e]">
                               <span className="text-amber-500">★</span>{" "}
                               {Number(product.rating?.rate || 0).toFixed(1)}
                               <span className="ml-1 text-[11px] text-[#9d6b82]">
                                 ({product.rating?.count || 0})
                               </span>
-                            </td>
-
-                            <td className="px-4 py-3">
-                              <div className="flex items-center gap-2.5">
-                                <span
-                                  className={`w-8 text-right font-semibold ${statusStyle.text}`}
-                                >
-                                  {stock ?? "—"}
-                                </span>
-                                <div className="h-1.5 w-16 overflow-hidden rounded-full bg-pink-50">
-                                  <div
-                                    className={`h-full rounded-full ${statusStyle.bar}`}
-                                    style={{ width: `${barWidth}%` }}
-                                  />
-                                </div>
-                              </div>
-                            </td>
-
-                            <td className="px-4 py-3">
-                              <span
-                                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium ${statusStyle.badge}`}
-                              >
-                                <span
-                                  className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
-                                />
-                                {stockState.label}
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 {/* Pagination */}
