@@ -2,6 +2,7 @@
     import { getCustomerSession } from "@/lib/customerAuth";
     import connectDB from "@/lib/mongodb";
     import Address from "@/lib/models/Address";
+    import { isValidEmail } from "@/lib/email";
 
     const VALID_PAKISTAN_CITIES = [
       "karachi", "lahore", "faisalabad", "rawalpindi", "gujranwala",
@@ -56,8 +57,7 @@
           }
 
           case "email": {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(text)) {
+            if (!isValidEmail(text)) {
               return NextResponse.json({ valid: false, error: "Invalid email format." });
             }
             if (customer && customer.email && norm(text) !== norm(customer.email)) {

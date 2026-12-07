@@ -18,6 +18,7 @@ import {
 } from "@/lib/reserve";
 import { getSettings } from "@/lib/settings";
 import { getStockState } from "@/lib/product";
+import { isValidEmail } from "@/lib/email";
 import { toDTO } from "@/lib/repo/serialize";
 import { getCustomerSession } from "@/lib/customerAuth";
 import { sendOrderConfirmationEmail } from "@/lib/mailer";
@@ -131,7 +132,7 @@ export async function POST(request) {
     );
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!isValidEmail(email)) {
     return NextResponse.json(
       { error: "INVALID_EMAIL", message: "Please enter a valid email address." },
       { status: 400 }

@@ -1,7 +1,8 @@
+
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { verifyToken } from "@/lib/auth";
-import { getSettings } from "@/lib/settings"; 
+import { getSettings } from "@/lib/settings";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 
 export const instant = false;
@@ -13,12 +14,20 @@ export default async function AdminLayout({ children }) {
 
   if (!admin) redirect("/login");
 
-  const settings = await getSettings();             // 👈 NAYA
+  const settings = await getSettings();
 
   return (
-    <div className="min-h-screen bg-[#fdf2f8] text-[#3f1d2e] md:flex">
-      <AdminSidebar email={admin.email} storeName={settings.storeName} />
-      <main className="min-w-0 flex-1 p-5 sm:p-8">{children}</main>
+   <div className="admin-glass-bg relative min-h-screen overflow-x-hidden text-[#3f1d2e] md:flex">
+      
+
+      <AdminSidebar
+        email={admin.email}
+        storeName={settings.storeName}
+      />
+
+      <main className="admin-glass-content relative z-10 min-w-0 flex-1 p-5 sm:p-8">
+        {children}
+      </main>
     </div>
   );
 }

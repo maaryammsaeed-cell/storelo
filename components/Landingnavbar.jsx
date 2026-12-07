@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Search, User } from "lucide-react";
+
 import CartLink from "@/components/CartLink";
+import { WishlistNavLink } from "@/components/WishlistButton";
 export default function Landingnavbar({ storeName = "Storelo", logo = "" }) {
   return (
    <header className="sticky top-0 z-50 bg-white/10 backdrop-blur-xl border-b border-white/20">
@@ -39,9 +41,7 @@ export default function Landingnavbar({ storeName = "Storelo", logo = "" }) {
   >
     <User className="h-5 w-5" />
   </Link>
-
-
-
+  <WishlistNavLink />
   <CartLink />
 </div>
 

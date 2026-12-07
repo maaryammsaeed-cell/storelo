@@ -118,7 +118,7 @@ export default function DeliverymanListPage() {
 
         <Link
           href="/admin/deliverymen/add"
-          className="rounded-xl bg-pink-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+          className="admin-glass-button px-4 py-2 text-sm font-medium"
         >
           + Add Delivery Man
         </Link>
@@ -147,12 +147,12 @@ export default function DeliverymanListPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search by name, email, or identity number..."
-          className="w-full max-w-md rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition placeholder:text-[#c9a6b4] focus:border-pink-300 focus:ring-2 focus:ring-pink-100"
+          className="admin-glass-input w-full max-w-md px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none placeholder:text-[#9d6b82]/75"
         />
         <select
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value)}
-          className="rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100"
+          className="admin-glass-input px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none"
         >
           <option value="all">All statuses</option>
           <option value="Active">Active</option>
@@ -161,9 +161,9 @@ export default function DeliverymanListPage() {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-2xl border border-pink-100 bg-white shadow-sm">
+      <div className="admin-glass-card overflow-x-auto">
         <table className="w-full min-w-[820px] text-left text-sm">
-          <thead className="bg-pink-50 text-[#831843]">
+          <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
             <tr>
               <th className="px-4 py-3 font-medium">Delivery Man</th>
               <th className="px-4 py-3 font-medium">Email</th>
@@ -190,7 +190,7 @@ export default function DeliverymanListPage() {
               </tr>
             ) : (
               filtered.map((item) => (
-                <tr key={item.id} className="border-t border-pink-100">
+                <tr key={item.id} className="border-t border-white/50 transition hover:bg-white/35">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       {item.deliverymanImage ? (
@@ -244,7 +244,7 @@ export default function DeliverymanListPage() {
                       type="button"
                       onClick={() => remove(item)}
                       disabled={deletingId === item.id}
-                      className="rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                      className="admin-glass-pill px-3 py-1.5 text-xs font-medium text-rose-600 disabled:opacity-50"
                     >
                       {deletingId === item.id ? "Deleting..." : "Delete"}
                     </button>
@@ -267,7 +267,7 @@ export default function DeliverymanListPage() {
 
 function SummaryCard({ label, value, className }) {
   return (
-    <div className="rounded-2xl border border-pink-100 bg-white p-4 shadow-sm">
+    <div className="admin-glass-card p-4">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9d6b82]">
         {label}
       </p>

@@ -38,7 +38,7 @@ export async function POST(request) {
       return NextResponse.json(
         {
           error: "NO_PREVIOUS_EVENT",
-          message: "Pehle koi event bhejo.",
+          message: "No previous event found. Please trigger an event first.",
         },
         { status: 400 }
       );

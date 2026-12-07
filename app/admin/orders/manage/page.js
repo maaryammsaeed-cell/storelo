@@ -27,7 +27,7 @@ const EMPTY_FORM = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100";
+  "admin-glass-input w-full px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none";
 
 const STATUS_LABELS = {
   Shipped: "Shipped (On the Way)",
@@ -174,7 +174,7 @@ export default function ManageOrdersPage() {
 
     if (check.warnings.length > 0) {
       const confirmed = window.confirm(
-        `${check.warnings.join("\n\n")}\n\nKya aap ye change save karna chahte hain?`
+        `${check.warnings.join("\n\n")}\n\nDo you want to save this change?`
       );
       if (!confirmed) return;
     }
@@ -290,14 +290,14 @@ export default function ManageOrdersPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/admin/orders"
-            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+            className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
           >
             View Directory
           </Link>
           <button
             type="button"
             onClick={openAddForm}
-            className="rounded-xl bg-pink-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+            className="admin-glass-button px-4 py-2 text-sm font-medium"
           >
             + Create Order
           </button>
@@ -320,7 +320,7 @@ export default function ManageOrdersPage() {
       {formOpen && (
         <form
           onSubmit={handleSubmit}
-          className="mb-6 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm"
+          className="admin-glass-card mb-6 p-6"
         >
           <h2 className="mb-4 font-playfair text-xl text-[#831843]">
             {editingId ? "Edit Order" : "New Order"}
@@ -420,7 +420,7 @@ export default function ManageOrdersPage() {
               </select>
               {originalOrder && (
                 <p className="mt-1 text-[11px] text-[#9d6b82]">
-                  Sirf allowed next statuses dikh rahe hain.
+                  Only valid next statuses are shown.
                 </p>
               )}
             </div>
@@ -457,8 +457,8 @@ export default function ManageOrdersPage() {
               />
               <p className="mt-1 text-[11px] text-[#9d6b82]">
                 {editingId
-                  ? "Customer ne checkout par yeh method chuna tha — change nahi ho sakta."
-                  : "Manually banaye gaye order ke liye default method."}
+                  ? "This was the payment method selected by the customer at checkout — it cannot be changed."
+                  : "Default method for manually created orders."}
               </p>
             </div>
 
@@ -484,7 +484,7 @@ export default function ManageOrdersPage() {
 
           {validation.errors.length > 0 && (
             <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-              <p className="font-semibold">Ye change allowed nahi hai:</p>
+              <p className="font-semibold">This change is not allowed:</p>
               <ul className="mt-1 list-disc space-y-1 pl-5">
                 {validation.errors.map((msg) => (
                   <li key={msg}>{msg}</li>
@@ -495,7 +495,7 @@ export default function ManageOrdersPage() {
 
           {validation.errors.length === 0 && validation.warnings.length > 0 && (
             <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-              <p className="font-semibold">Dhyan dein:</p>
+              <p className="font-semibold">Please note:</p>
               <ul className="mt-1 list-disc space-y-1 pl-5">
                 {validation.warnings.map((msg) => (
                   <li key={msg}>{msg}</li>
@@ -514,14 +514,14 @@ export default function ManageOrdersPage() {
             <button
               type="submit"
               disabled={saving || validation.errors.length > 0}
-              className="rounded-xl bg-pink-600 px-5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700 disabled:opacity-50"
+              className="admin-glass-button px-5 py-2 text-sm font-medium disabled:opacity-50"
             >
               {saving ? "Saving..." : editingId ? "Update Order" : "Save Order"}
             </button>
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-xl border border-pink-200 bg-white px-5 py-2 text-sm font-medium text-[#831843] transition hover:bg-pink-50"
+              className="admin-glass-pill px-5 py-2 text-sm font-medium text-[#831843]"
             >
               Cancel
             </button>
@@ -531,21 +531,21 @@ export default function ManageOrdersPage() {
 
       {/* Orders Table */}
       {loading ? (
-        <div className="animate-pulse rounded-2xl border border-pink-100 bg-white p-6 shadow-sm">
-          <div className="h-5 w-40 rounded bg-pink-100" />
-          <div className="mt-4 h-10 rounded bg-pink-50" />
-          <div className="mt-3 h-10 rounded bg-pink-50" />
+        <div className="admin-glass-card animate-pulse p-6">
+          <div className="h-5 w-40 rounded bg-white/50" />
+          <div className="mt-4 h-10 rounded-xl bg-white/40" />
+          <div className="mt-3 h-10 rounded-xl bg-white/40" />
         </div>
       ) : orders.length === 0 ? (
-        <div className="rounded-2xl border border-pink-100 bg-white p-12 text-center shadow-sm">
+        <div className="admin-glass-card p-12 text-center">
           <p className="text-lg font-medium text-[#831843]">No orders found</p>
           <p className="mt-1 text-sm text-[#9d6b82]">
             Click &quot;+ Create Order&quot; above to create your first order.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-pink-100 px-4 py-3">
+        <div className="admin-glass-card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-white/60 px-5 py-3.5">
             <p className="text-sm font-semibold text-[#831843]">
               {orders.length} orders
             </p>
@@ -554,7 +554,7 @@ export default function ManageOrdersPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-pink-600 text-white">
+              <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#831843]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Order Number</th>
                   <th className="px-4 py-3 font-medium">Customer</th>
@@ -573,7 +573,7 @@ export default function ManageOrdersPage() {
                   return (
                     <tr
                       key={order.id}
-                      className="border-b border-pink-100 odd:bg-pink-50/30 hover:bg-pink-50/70"
+                      className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
                     >
                       <td className="px-4 py-3 font-bold text-[#831843]">
                         {order.orderNumber}
@@ -640,14 +640,14 @@ export default function ManageOrdersPage() {
                           <button
                             type="button"
                             onClick={() => openEditForm(order)}
-                            className="rounded-lg border border-pink-200 px-3 py-1 text-xs font-medium text-[#831843] transition hover:bg-pink-50"
+                            className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-[#831843]"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(order)}
-                            className="rounded-lg border border-rose-200 px-3 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
+                            className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-rose-600"
                           >
                             Delete
                           </button>

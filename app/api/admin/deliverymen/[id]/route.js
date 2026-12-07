@@ -6,10 +6,10 @@ import {
   getDeliveryman,
   updateDeliveryman,
 } from "@/lib/repo/deliverymen";
+import { isValidEmail } from "@/lib/email";
 
 const IDENTITY_TYPES = ["Passport", "CNIC", "Driving License"];
 const STATUSES = ["Active", "Inactive"];
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function getAdmin() {
   const cookieStore = await cookies();
@@ -68,7 +68,7 @@ export async function PATCH(request, ctx) {
 
   if (body?.email !== undefined) {
     const email = String(body.email).trim().toLowerCase();
-    if (!EMAIL_PATTERN.test(email)) {
+    if (!isValidEmail(email)) {
       return NextResponse.json(
         { error: "A valid email address is required." },
         { status: 400 }

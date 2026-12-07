@@ -5,6 +5,9 @@ import Setting from "@/lib/models/Setting";
 import Admin from "@/lib/models/Admin";
 import { verifyToken } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
+import { isValidEmail } from "@/lib/email";
+import bcrypt from "bcryptjs";
+import { passwordProblem } from "@/lib/customerAuth";
 
 // Sirf logged-in admin hi settings dekh/save kar sakta hai
 async function getAdmin() {
@@ -75,6 +78,7 @@ export async function PATCH(request) {
 
   try {
     const body = await request.json();
+        let credentialsChanged = false;
     const update = {};
     const contentUpdate = {};
 
@@ -104,53 +108,6 @@ export async function PATCH(request) {
       update.locale = String(body.locale).trim() || "en-US";
     }
 
-    // Landing page ka hero section.
-    // Sirf wohi fields badalte hain jo request me aaye hain — baaki text
-    // jaisa tha waisa rehta hai (adhoora PATCH poora hero na uda de).
-    if (body.hero !== undefined) {
-      const hero = body.hero || {};
-      contentUpdate.hero = {};
-
-      if (hero.before !== undefined) {
-        contentUpdate.hero.before = cleanField(hero.before, 120);
-      }
-      if (hero.accent !== undefined) {
-        contentUpdate.hero.accent = cleanField(hero.accent, 120);
-      }
-      if (hero.after !== undefined) {
-        contentUpdate.hero.after = cleanField(hero.after, 120);
-      }
-      if (hero.text !== undefined) {
-        contentUpdate.hero.text = cleanField(hero.text, 600);
-      }
-      if (hero.buttonLabel !== undefined) {
-        contentUpdate.hero.buttonLabel = cleanField(hero.buttonLabel, 40);
-      }
-      if (hero.buttonHref !== undefined) {
-        contentUpdate.hero.buttonHref =
-          cleanField(hero.buttonHref, 200) || "#products";
-      }
-    }
-
-    // Landing page ka footer section
-    if (body.footer !== undefined) {
-      const footer = body.footer || {};
-      contentUpdate.footer = {};
-
-      if (footer.heading !== undefined) {
-        contentUpdate.footer.heading = cleanField(footer.heading, 120);
-      }
-      if (footer.text !== undefined) {
-        contentUpdate.footer.text = cleanField(footer.text, 400);
-      }
-      if (footer.buttonLabel !== undefined) {
-        contentUpdate.footer.buttonLabel = cleanField(footer.buttonLabel, 40);
-      }
-      if (footer.buttonHref !== undefined) {
-        contentUpdate.footer.buttonHref =
-          cleanField(footer.buttonHref, 200) || "#products";
-      }
-    }
     // Homepage promotional banners
     if (body.banners !== undefined) {
       if (!Array.isArray(body.banners)) {
@@ -256,7 +213,7 @@ export async function PATCH(request) {
 
     if (body.supportEmail !== undefined) {
       const supportEmail = String(body.supportEmail).trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail)) {
+      if (!isValidEmail(supportEmail)) {
         return NextResponse.json(
           { error: "Invalid support email address." },
           { status: 400 }
@@ -309,6 +266,92 @@ export async function PATCH(request) {
 
     await connectDB();
 
+        // ── Admin email / password change ──
+    if (
+      body.adminEmail !== undefined ||
+      body.adminNewPassword !== undefined ||
+      body.adminName !== undefined
+    ) {
+      const adminAccount = await Admin.findById(admin.sub);
+      if (!adminAccount) {
+        return NextResponse.json(
+          { error: "Admin account not found." },
+          { status: 404 }
+        );
+      }
+
+      const wantsPasswordChange = body.adminNewPassword !== undefined;
+      const newEmail = String(body.adminEmail ?? adminAccount.email)
+        .trim()
+        .toLowerCase();
+      const emailChanged = newEmail !== adminAccount.email;
+
+      // Har profile save par current password zaroori (name, email ya password)
+      const current = String(body.adminCurrentPassword ?? "");
+      if (!current) {
+        return NextResponse.json(
+          { error: "Current password is required to save profile changes." },
+          { status: 400 }
+        );
+      }
+
+      const correct = await bcrypt.compare(current, adminAccount.passwordHash);
+      if (!correct) {
+        return NextResponse.json(
+          { error: "Current password is incorrect." },
+          { status: 401 }
+        );
+      }
+
+      if (emailChanged) {
+        if (!isValidEmail(newEmail)) {
+          return NextResponse.json(
+            { error: "Invalid email address." },
+            { status: 400 }
+          );
+        }
+
+        const taken = await Admin.findOne({
+          email: newEmail,
+          _id: { $ne: adminAccount._id },
+        }).lean();
+
+        if (taken) {
+          return NextResponse.json(
+            { error: "This email is already used by another admin." },
+            { status: 409 }
+          );
+        }
+
+        adminAccount.email = newEmail;
+        credentialsChanged = true;
+      }
+
+      if (wantsPasswordChange) {
+        const next = String(body.adminNewPassword ?? "");
+        const confirm = String(body.adminConfirmPassword ?? "");
+
+        if (next !== confirm) {
+          return NextResponse.json(
+            { error: "New password and confirm password do not match." },
+            { status: 400 }
+          );
+        }
+
+        const problem = passwordProblem(next);
+        if (problem) {
+          return NextResponse.json({ error: problem }, { status: 400 });
+        }
+
+        adminAccount.passwordHash = await bcrypt.hash(next, 12);
+        credentialsChanged = true;
+      }
+
+      if (credentialsChanged) {
+        await adminAccount.save();
+      }
+    }
+
     let settings = await Setting.findOne({ key: "store" });
     if (!settings) settings = new Setting({ key: "store" });
 
@@ -347,12 +390,18 @@ export async function PATCH(request) {
     // (khali field ki jagah default text — GET jaisa hi).
     const saved = await getSettings();
 
-    return NextResponse.json({
+        const response = NextResponse.json({
       settings: saved,
       admin: adminDoc
         ? { name: adminDoc.name || "Admin", email: adminDoc.email }
         : null,
     });
+
+    if (credentialsChanged) {
+      response.cookies.delete("admin_token");
+    }
+
+    return response;
   } catch(error) {
     console.error("Settings update error:", error?.message);
     return NextResponse.json(

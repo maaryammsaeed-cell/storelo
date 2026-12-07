@@ -26,7 +26,9 @@ export default function ProductDetails({
   // [3] Neeche UI inhi values par chalega
   const { canAddToCart, label, message, isPreorder, isBackorder, stock } =
     stockState;
-
+  const showSaleBadge =
+    (product.status === "sale" || product.oldPrice) &&
+    canAddToCart;
   // [4] Quantity ki max hadd
   //     preorder/backorder → 99 tak
   //     normal stock → stock jitna (kam az kam 1)
@@ -97,7 +99,7 @@ export default function ProductDetails({
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
         {/* ------- IMAGE ------- */}
         <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-[#f4f1ea]">
-          {product.status === "sale" || product.oldPrice ? (
+         {showSaleBadge ? (
             <span className="absolute left-4 top-4 z-10 rounded-full bg-[#1f2119] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-white">
               Sale
             </span>

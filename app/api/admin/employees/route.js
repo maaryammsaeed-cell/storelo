@@ -4,9 +4,9 @@ import mongoose from "mongoose";
 import { verifyToken } from "@/lib/auth";
 import { createEmployee, listEmployees } from "@/lib/repo/employees";
 import EmployeeRole from "@/lib/models/EmployeeRole";
+import { isValidEmail } from "@/lib/email";
 
 const STATUSES = ["Active", "Inactive"];
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function getAdmin() {
   const store = await cookies();
@@ -51,7 +51,7 @@ export async function POST(request) {
   if (!firstName) {
     return NextResponse.json({ error: "First name is required." }, { status: 400 });
   }
-  if (!EMAIL_PATTERN.test(email)) {
+  if (!isValidEmail(email)) {
     return NextResponse.json(
       { error: "A valid email address is required." },
       { status: 400 }

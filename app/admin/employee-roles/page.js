@@ -29,7 +29,7 @@ function createEmptyForm() {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100";
+  "admin-glass-input w-full px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none";
 
 async function fetchRolesList() {
   const res = await fetch("/api/admin/employee-roles", { cache: "no-store" });
@@ -206,7 +206,7 @@ export default function EmployeeRolesPage() {
         <button
           type="button"
           onClick={openAdd}
-          className="rounded-xl bg-[#b37b95] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+          className="admin-glass-button px-4 py-2 text-sm font-medium"
         >
           + Create Role
         </button>
@@ -228,7 +228,7 @@ export default function EmployeeRolesPage() {
       {formOpen && (
         <form
           onSubmit={handleSubmit}
-          className="mb-6 rounded-2xl border border-pink-100 bg-white p-6 shadow-sm"
+          className="admin-glass-card mb-6 p-6"
         >
           <h2 className="mb-5 font-playfair text-xl text-[#831843]">
             {editingId ? "Edit Role" : "Create New Role"}
@@ -257,14 +257,14 @@ export default function EmployeeRolesPage() {
                 <button
                   type="button"
                   onClick={selectAll}
-                  className="rounded-lg border border-pink-200 px-3 py-1 text-xs font-medium text-[#831843] transition hover:bg-pink-50"
+                  className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-[#831843]"
                 >
                   Select All
                 </button>
                 <button
                   type="button"
                   onClick={resetPermissions}
-                  className="rounded-lg border border-pink-200 px-3 py-1 text-xs font-medium text-[#831843] transition hover:bg-pink-50"
+                  className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-[#831843]"
                 >
                   Reset
                 </button>
@@ -276,10 +276,10 @@ export default function EmployeeRolesPage() {
                 <div
                   key={key}
                   onClick={() => togglePermission(key)}
-                  className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 transition ${
+                  className={`flex cursor-pointer items-center gap-2.5 p-3 transition ${
                     form.permissions[key]
-                      ? "border-pink-300 bg-pink-50"
-                      : "border-pink-100 bg-white hover:bg-pink-50/40"
+                      ? "admin-glass-active"
+                      : "admin-glass-input hover:bg-white/65"
                   }`}
                 >
                   <span
@@ -321,14 +321,14 @@ export default function EmployeeRolesPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-pink-600 px-5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700 disabled:opacity-50"
+              className="admin-glass-button px-5 py-2 text-sm font-medium disabled:opacity-50"
             >
               {saving ? "Saving..." : editingId ? "Update Role" : "Create Role"}
             </button>
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-xl border border-pink-200 bg-white px-5 py-2 text-sm font-medium text-[#831843] transition hover:bg-pink-50"
+              className="admin-glass-pill px-5 py-2 text-sm font-medium text-[#831843]"
             >
               Cancel
             </button>
@@ -340,30 +340,30 @@ export default function EmployeeRolesPage() {
       {loading ? (
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-16 animate-pulse rounded-xl bg-pink-50" />
+            <div key={i} className="admin-glass-card h-16 animate-pulse" />
           ))}
         </div>
       ) : roles.length === 0 ? (
-        <div className="rounded-2xl border border-pink-100 bg-white p-12 text-center shadow-sm">
+        <div className="admin-glass-card p-12 text-center">
           <p className="text-sm font-medium text-[#831843]">No roles created yet</p>
           <p className="mt-1 text-xs text-[#9d6b82]">
             Click &quot;Create Role&quot; to add your first role.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
-          <div className="border-b border-pink-100 px-4 py-3">
+        <div className="admin-glass-card overflow-hidden">
+          <div className="border-b border-white/60 px-5 py-3.5">
             <p className="text-sm font-semibold text-[#831843]">
               {roles.length} Role{roles.length !== 1 ? "s" : ""}
             </p>
           </div>
-          <div className="divide-y divide-pink-50">
+          <div className="divide-y divide-white/50">
             {roles.map((role) => {
               const activePerms = ALL_PERMISSIONS.filter((p) => role.permissions?.[p.key]);
               return (
                 <div
                   key={role.id}
-                  className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 transition hover:bg-pink-50/30"
+                  className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 transition hover:bg-white/35"
                 >
                   <div className="min-w-0">
                     <p className="font-semibold text-[#831843]">{role.name}</p>
@@ -386,14 +386,14 @@ export default function EmployeeRolesPage() {
                     <button
                       type="button"
                       onClick={() => openEdit(role)}
-                      className="rounded-lg border border-pink-200 px-3 py-1.5 text-xs font-medium text-[#831843] transition hover:bg-pink-50"
+                      className="admin-glass-pill rounded-lg px-3 py-1.5 text-xs font-medium text-[#831843]"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => deleteRole(role)}
-                      className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
+                      className="admin-glass-pill rounded-lg px-3 py-1.5 text-xs font-medium text-rose-600"
                     >
                       Delete
                     </button>

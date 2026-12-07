@@ -29,7 +29,7 @@ export default function OrdersPage() {
       setError("");
     } catch {
       setOrders([]);
-      setError("Orders load nahi ho sake. Database connection check karo.");
+      setError("Could not load orders. Please check your database connection.");
     } finally {
       setLoading(false);
     }
@@ -203,20 +203,20 @@ export default function OrdersPage() {
               fetchOrders();
             }}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-xl border border-pink-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50 disabled:opacity-50"
+            className="admin-glass-pill flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#831843] disabled:opacity-50"
             title="Refresh order data"
           >
             <RefreshIcon className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
 
-          <span className="rounded-xl border border-pink-100 bg-white px-4 py-2 text-xs font-semibold text-[#831843] shadow-sm">
+          <span className="admin-glass-pill px-4 py-2 text-xs font-semibold text-[#831843]">
             {filteredOrders.length} Orders Found
           </span>
 
           <Link
             href="/admin/orders/manage"
-            className="flex items-center gap-2 rounded-xl bg-pink-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+            className="admin-glass-button flex items-center gap-2 px-4 py-2 text-sm font-medium"
           >
             <PlusIcon className="h-4 w-4" />
             Manage Orders
@@ -231,7 +231,7 @@ export default function OrdersPage() {
           return (
             <article
               key={stat.title}
-              className={`rounded-2xl border bg-white p-4.5 shadow-sm transition hover:shadow-md ${stat.bgClass}`}
+              className="admin-glass-card p-4.5 transition duration-300 hover:-translate-y-0.5"
             >
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#7c4a5e]">
@@ -257,7 +257,7 @@ export default function OrdersPage() {
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-pink-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="admin-glass-card mb-6 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
         {/* Search */}
         <div className="relative flex-1">
           <SearchIcon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9d6b82]" />
@@ -269,7 +269,7 @@ export default function OrdersPage() {
               setSearchQuery(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full rounded-xl border border-pink-100 bg-[#fdf2f8]/40 py-2.5 pl-10 pr-4 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:bg-white focus:ring-2 focus:ring-pink-100"
+            className="admin-glass-input w-full py-2.5 pl-10 pr-4 text-sm text-[#3f1d2e] outline-none"
           />
         </div>
 
@@ -282,7 +282,7 @@ export default function OrdersPage() {
               setSelectedStatus(e.target.value);
               setCurrentPage(1);
             }}
-            className="rounded-xl border border-pink-100 bg-white px-3 py-2.5 text-sm font-medium text-[#831843] outline-none transition focus:border-pink-300"
+            className="admin-glass-input px-3 py-2.5 text-sm font-medium text-[#831843] outline-none"
           >
             <option value="all">All Statuses</option>
             <option value="Delivered">Delivered</option>
@@ -298,7 +298,7 @@ export default function OrdersPage() {
               setSortBy(e.target.value);
               setCurrentPage(1);
             }}
-            className="rounded-xl border border-pink-100 bg-white px-3 py-2.5 text-sm font-medium text-[#831843] outline-none transition focus:border-pink-300"
+            className="admin-glass-input px-3 py-2.5 text-sm font-medium text-[#831843] outline-none"
           >
             <option value="latest">Latest Date</option>
             <option value="amount-desc">Highest Amount</option>
@@ -314,17 +314,17 @@ export default function OrdersPage() {
           {[...Array(6)].map((_, i) => (
             <div
               key={i}
-              className="h-16 animate-pulse rounded-2xl border border-pink-100 bg-white p-4 shadow-sm"
+              className="admin-glass-card h-16 animate-pulse p-4"
             />
           ))}
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center text-sm text-rose-700">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-8 text-center text-sm text-rose-700 backdrop-blur">
           {error}
         </div>
       ) : filteredOrders.length === 0 ? (
         /* Empty State */
-        <div className="rounded-2xl border border-pink-100 bg-white p-12 text-center shadow-sm">
+        <div className="admin-glass-card p-12 text-center">
           <p className="text-lg font-medium text-[#831843]">No orders match your criteria</p>
           <p className="mt-1 text-sm text-[#9d6b82]">
             Try adjusting your search terms or clearing status filters.
@@ -336,17 +336,17 @@ export default function OrdersPage() {
               setSelectedStatus("all");
               setCurrentPage(1);
             }}
-            className="mt-4 rounded-xl bg-pink-50 px-4 py-2 text-sm font-medium text-pink-700 transition hover:bg-pink-100"
+            className="admin-glass-button mt-4 px-4 py-2 text-sm font-medium"
           >
             Clear Filters
           </button>
         </div>
       ) : (
         /* Detailed Table */
-        <div className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
+        <div className="admin-glass-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#FCA5A5] text-white">
+              <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#831843]">
                 <tr>
                   <th className="px-5 py-3.5 font-medium">Order & Date</th>
                   <th className="px-5 py-3.5 font-medium">Customer</th>
@@ -368,7 +368,7 @@ export default function OrdersPage() {
                   return (
                     <tr
                       key={order.id}
-                      className="border-b border-pink-100 transition odd:bg-pink-50/20 hover:bg-pink-50/60"
+                      className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
                     >
                       {/* Order & Date */}
                       <td className="px-5 py-3.5">
@@ -444,13 +444,13 @@ export default function OrdersPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedOrder(order)}
-                            className="rounded-lg border border-pink-200 bg-white px-2.5 py-1 text-xs font-medium text-[#831843] transition hover:bg-pink-50"
+                            className="admin-glass-pill rounded-lg px-2.5 py-1 text-xs font-medium text-[#831843]"
                           >
                             Invoice
                           </button>
                           <Link
                             href="/admin/orders/manage"
-                            className="rounded-lg border border-pink-200 bg-white px-2.5 py-1 text-xs font-medium text-[#831843] transition hover:bg-pink-50"
+                            className="admin-glass-pill rounded-lg px-2.5 py-1 text-xs font-medium text-[#831843]"
                           >
                             Manage
                           </Link>
@@ -467,7 +467,7 @@ export default function OrdersPage() {
 
       {/* Pagination Controls */}
       {filteredOrders.length > itemsPerPage && (
-        <div className="mt-8 flex items-center justify-between border-t border-pink-100 pt-4 text-sm text-[#9d6b82]">
+        <div className="mt-8 flex items-center justify-between border-t border-white/60 pt-4 text-sm text-[#9d6b82]">
           <p>
             Showing {startIndex + 1} to{" "}
             {Math.min(startIndex + itemsPerPage, filteredOrders.length)} of{" "}
@@ -479,7 +479,7 @@ export default function OrdersPage() {
               type="button"
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-              className="rounded-xl border border-pink-200 bg-white px-3 py-1.5 font-medium text-[#831843] transition hover:bg-pink-50 disabled:opacity-40"
+              className="admin-glass-pill px-3 py-1.5 font-medium text-[#831843] disabled:opacity-40"
             >
               Previous
             </button>
@@ -490,7 +490,7 @@ export default function OrdersPage() {
               type="button"
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-              className="rounded-xl border border-pink-200 bg-white px-3 py-1.5 font-medium text-[#831843] transition hover:bg-pink-50 disabled:opacity-40"
+              className="admin-glass-pill px-3 py-1.5 font-medium text-[#831843] disabled:opacity-40"
             >
               Next
             </button>
@@ -503,9 +503,9 @@ export default function OrdersPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div
             id="print-area"
-            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-pink-100 bg-white p-6 shadow-xl"
+            className="admin-glass-modal max-h-[85vh] w-full max-w-lg overflow-y-auto p-6"
           >
-            <div className="flex items-start justify-between border-b border-pink-100 pb-4">
+            <div className="flex items-start justify-between border-b border-white/60 pb-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-pink-600">
                   Receipt & Slip
@@ -597,14 +597,14 @@ export default function OrdersPage() {
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
-                className="rounded-xl border border-pink-200 px-4 py-2 text-xs font-semibold text-[#831843] hover:bg-pink-50"
+                className="admin-glass-pill px-4 py-2 text-xs font-semibold text-[#831843]"
               >
                 Close
               </button>
               <button
                 type="button"
                 onClick={() => printSlip(selectedOrder)}
-                className="rounded-xl bg-pink-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-pink-700"
+                className="admin-glass-button px-4 py-2 text-xs font-semibold"
               >
                 Print Slip
               </button>

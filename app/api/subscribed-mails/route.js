@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import { subscribeMail } from "@/lib/repo/subscribedMails";
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { isValidEmail } from "@/lib/email";
 
 export async function POST(request) {
   try {
     const body = await request.json();
     const email = String(body?.email ?? "").trim().toLowerCase().slice(0, 180);
 
-    if (!email || !EMAIL_REGEX.test(email)) {
+    if (!email || !isValidEmail(email)) {
       return NextResponse.json(
         { error: "Please enter a valid email address." },
         { status: 400 }

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { createContactRequest } from "@/lib/repo/contactRequests";
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { isValidEmail } from "@/lib/email";
 
 export async function POST(request) {
   try {
@@ -20,7 +19,7 @@ export async function POST(request) {
       );
     }
 
-    if (!EMAIL_REGEX.test(email)) {
+    if (!isValidEmail(email)) {
       return NextResponse.json(
         { error: "Please enter a valid email address." },
         { status: 400 }

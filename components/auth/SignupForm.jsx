@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthInput, PasswordField } from "./AuthFields";
 import { Check } from "lucide-react";
+import { isValidEmail } from "@/lib/email";
 
 // ─────────────────────────────────────────────────────────────
 // 1. Password Criteria & Validation Rules
@@ -26,8 +27,7 @@ function validateField(name, value, allForm) {
 
     case "email":
       if (!value.trim()) return "Email is required.";
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(value.trim())) return "Please enter a valid email address.";
+      if (!isValidEmail(value.trim())) return "Please enter a valid email address.";
       return "";
 
     case "password":
@@ -81,8 +81,7 @@ export default function SignupForm() {
   // Debounced email check
   useEffect(() => {
     const rawEmail = form.email.trim();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const isValidFormat = Boolean(rawEmail && emailRegex.test(rawEmail));
+    const isValidFormat = Boolean(rawEmail && isValidEmail(rawEmail));
 
     if (!isValidFormat) return;
 

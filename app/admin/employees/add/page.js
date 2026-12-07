@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { isValidEmail } from "@/lib/email";
 
 const EMPTY_FORM = {
   firstName: "",
@@ -13,11 +14,7 @@ const EMPTY_FORM = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100";
-
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
+  "admin-glass-input w-full px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none";
 
 export default function AddEmployeePage() {
   const [form, setForm] = useState(EMPTY_FORM);
@@ -149,7 +146,7 @@ export default function AddEmployeePage() {
 
         <Link
           href="/admin/employees"
-          className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+          className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
         >
           Employees List
         </Link>
@@ -173,7 +170,7 @@ export default function AddEmployeePage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="rounded-2xl border border-pink-100 bg-white p-6 shadow-sm"
+        className="admin-glass-card p-6"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -296,7 +293,7 @@ export default function AddEmployeePage() {
           <button
             type="submit"
             disabled={saving || loadingRoles}
-            className="rounded-xl bg-pink-600 px-5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700 disabled:opacity-50"
+            className="admin-glass-button px-5 py-2 text-sm font-medium disabled:opacity-50"
           >
             {saving ? "Saving..." : "Add Employee"}
           </button>
@@ -304,7 +301,7 @@ export default function AddEmployeePage() {
             type="button"
             disabled={saving}
             onClick={handleReset}
-            className="rounded-xl border border-pink-200 bg-white px-5 py-2 text-sm font-medium text-[#831843] transition hover:bg-pink-50 disabled:opacity-50"
+            className="admin-glass-pill px-5 py-2 text-sm font-medium text-[#831843] disabled:opacity-50"
           >
             Reset
           </button>

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { isValidEmail } from "@/lib/email";
 
 const IDENTITY_TYPES = ["Passport", "CNIC", "Driving License"];
 const STATUS_OPTIONS = ["Active", "Inactive"];
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const EMPTY_FORM = {
   firstName: "",
@@ -18,7 +18,7 @@ const EMPTY_FORM = {
 };
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition placeholder:text-[#c9a6b4] focus:border-pink-300 focus:ring-2 focus:ring-pink-100";
+  "admin-glass-input w-full px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none placeholder:text-[#9d6b82]/75";
 
 async function uploadImage(file) {
   const data = new FormData();
@@ -60,7 +60,7 @@ export default function AddDeliverymanPage() {
       setError("First name is required.");
       return;
     }
-    if (!EMAIL_PATTERN.test(form.email.trim())) {
+    if (!isValidEmail(form.email.trim())) {
       setError("A valid email address is required.");
       return;
     }
@@ -112,7 +112,7 @@ export default function AddDeliverymanPage() {
 
         <Link
           href="/admin/deliverymen"
-          className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+          className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
         >
           Deliverymen List
         </Link>
@@ -137,7 +137,7 @@ export default function AddDeliverymanPage() {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* General information */}
-        <div className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+        <div className="admin-glass-card p-6">
           <h2 className="font-playfair text-xl text-[#831843]">
             General Information
           </h2>
@@ -199,7 +199,7 @@ export default function AddDeliverymanPage() {
         </div>
 
         {/* Identity information */}
-        <div className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+        <div className="admin-glass-card p-6">
           <h2 className="font-playfair text-xl text-[#831843]">
             Identity Information
           </h2>
@@ -232,7 +232,7 @@ export default function AddDeliverymanPage() {
 
         {/* Images */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <div className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+          <div className="admin-glass-card p-6">
             <h2 className="font-playfair text-xl text-[#831843]">
               Identity Image
             </h2>
@@ -264,7 +264,7 @@ export default function AddDeliverymanPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+          <div className="admin-glass-card p-6">
             <h2 className="font-playfair text-xl text-[#831843]">
               Deliveryman Image
             </h2>
@@ -301,13 +301,13 @@ export default function AddDeliverymanPage() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-pink-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700 disabled:opacity-50"
+            className="admin-glass-button px-5 py-2.5 text-sm font-medium disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Delivery Man"}
           </button>
           <Link
             href="/admin/deliverymen"
-            className="rounded-xl border border-pink-200 bg-white px-5 py-2.5 text-sm font-semibold text-[#831843] transition hover:bg-pink-50"
+            className="admin-glass-pill px-5 py-2.5 text-sm font-semibold text-[#831843]"
           >
             Cancel
           </Link>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { formatPrice } from "@/lib/format";
 import { getStockState } from "@/lib/product";
+import WishlistButton from "@/components/WishlistButton";
 
 const BADGE_CLASS = {
   available: "bg-[#2f6b3f]",
@@ -31,6 +32,9 @@ export default function ProductCard({
   // Agar parent ne href diya to wo, warna default product page
   const target = hrefOverride || `/products/${product.id || product._id}`;
   const badgeClass = BADGE_CLASS[stockState.state] || "bg-[#6b675e]";
+  const showSaleBadge =
+  (product.status === "sale" || product.oldPrice) &&
+  stockState.canAddToCart;
 
   return (
     <article className="group">
@@ -44,7 +48,7 @@ export default function ProductCard({
             aria-label={`View ${product.title}`}
             className="absolute inset-0 overflow-hidden rounded-sm bg-[#f4f1ea] [backface-visibility:hidden]"
           >
-            {product.status === "sale" || product.oldPrice ? (
+            {showSaleBadge ? (
               <span className="absolute left-3 top-3 z-10 rounded-full bg-[#2C2523] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-white">
                 Sale
               </span>
@@ -87,6 +91,12 @@ export default function ProductCard({
             </Link>
           </div>
         </div>
+
+        <WishlistButton
+          productId={product.id || product._id}
+          productTitle={product.title}
+          className="absolute bottom-3 right-3 z-20"
+        />
       </div>
 
       {/* Card details */}

@@ -279,13 +279,13 @@ export default function InventoryPage() {
   return (
     <section className="min-w-0 flex-1">
       {/* ---------- Hero ---------- */}
-      <header className="relative mb-6 overflow-hidden rounded-3xl border border-[#f0e2d0] bg-gradient-to-br from-[#fdf6ec] via-white to-pink-50 p-6 shadow-sm sm:p-8">
-        <div className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#f7e6c8]/60 blur-3xl" />
+      <header className="admin-glass-card relative mb-6 overflow-hidden p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#f7e6c8]/50 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 left-1/4 h-44 w-44 rounded-full bg-pink-200/40 blur-3xl" />
 
         <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#ead7bd] bg-white/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9a6b3f]">
+            <span className="admin-glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9a6b3f]">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               Stockroom
             </span>
@@ -300,41 +300,43 @@ export default function InventoryPage() {
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-[#7c4a5e] shadow-sm ring-1 ring-[#f0e2d0]">
+              <span className="admin-glass-pill rounded-full px-3 py-1 text-xs font-medium text-[#7c4a5e]">
                 {summary.totalUnits.toLocaleString("en-US")} units on hand
               </span>
-              <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-[#7c4a5e] shadow-sm ring-1 ring-[#f0e2d0]">
+              <span className="admin-glass-pill rounded-full px-3 py-1 text-xs font-medium text-[#7c4a5e]">
                 {formatPriceShort(summary.inventoryValue, currency, {
                   maximumFractionDigits: 0,
                 })}{" "}
                 stock value
               </span>
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-100">
+              <span className="rounded-full bg-emerald-50/80 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200/70 backdrop-blur">
                 Live inventory
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={loading}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#831843] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#6b1236] disabled:opacity-60"
-            >
-              <RefreshIcon
-                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-              />
-              Refresh stock
-            </button>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={loading}
+                className="admin-glass-pill inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#831843] disabled:opacity-60"
+              >
+                <RefreshIcon
+                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                />
+                Refresh stock
+              </button>
+              <Link
+                href="/admin/inventory/manage"
+                className="admin-glass-button inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium"
+              >
+                Manage Inventory
+              </Link>
+            </div>
           </div>
-          <Link
-            href="/admin/inventory/manage"
-            className="mt-5 ml-3 inline-flex items-center gap-2 rounded-xl bg-pink-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
-          >
-            Manage Inventory
-          </Link>
 
           {/* Donut + legend */}
-          <div className="flex shrink-0 items-center gap-6 rounded-2xl border border-white bg-white/80 p-4 shadow-sm backdrop-blur sm:p-5">
+          <div className="admin-glass-pill flex shrink-0 items-center gap-6 rounded-2xl p-4 sm:p-5">
             <div
               className="relative grid h-32 w-32 shrink-0 place-items-center rounded-full"
               style={{ background: donutBackground }}
@@ -379,14 +381,14 @@ export default function InventoryPage() {
       </header>
 
       {/* ---------- KPI strip ---------- */}
-      <div className="mb-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm sm:grid-cols-4">
+      <div className="admin-glass-card mb-6 grid grid-cols-2 overflow-hidden sm:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
 
           return (
             <article
               key={stat.title}
-              className="border-b border-pink-50 p-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0 sm:p-5"
+              className="border-b border-white/50 p-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0 sm:p-5"
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9d6b82]">
@@ -409,7 +411,7 @@ export default function InventoryPage() {
       </div>
 
       {/* ---------- Toolbar ---------- */}
-      <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-pink-100 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="admin-glass-card mb-6 flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative flex-1">
           <SearchIcon className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9d6b82]" />
           <input
@@ -420,7 +422,7 @@ export default function InventoryPage() {
               setSearchQuery(event.target.value);
               setCurrentPage(1);
             }}
-            className="w-full rounded-full border border-pink-100 bg-[#fdf2f8]/40 py-2.5 pl-11 pr-4 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:bg-white focus:ring-2 focus:ring-pink-100"
+            className="admin-glass-input w-full rounded-full py-2.5 pl-11 pr-4 text-sm text-[#3f1d2e] outline-none"
           />
         </div>
 
@@ -437,8 +439,8 @@ export default function InventoryPage() {
                   setCurrentPage(1);
                 }}
                 className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${active
-                    ? "bg-[#831843] text-white shadow-sm"
-                    : "bg-pink-50 text-pink-700 hover:bg-pink-100"
+                    ? "admin-glass-button"
+                    : "admin-glass-pill text-pink-700"
                   }`}
               >
                 {filter.label}
@@ -456,21 +458,21 @@ export default function InventoryPage() {
 
       {/* ---------- Content ---------- */}
       {loading ? (
-        <div className="space-y-3 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+        <div className="admin-glass-card space-y-3 p-5">
           {[...Array(6)].map((_, index) => (
             <div
               key={index}
-              className="h-12 animate-pulse rounded-xl bg-pink-50"
+              className="h-12 animate-pulse rounded-xl bg-white/45"
             />
           ))}
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+        <div className="rounded-2xl border border-red-200 bg-red-50/90 p-5 text-sm text-red-700 backdrop-blur">
           <p className="font-semibold">{error}</p>
           <button
             type="button"
             onClick={handleRefresh}
-            className="mt-3 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-red-700 shadow-sm transition hover:bg-red-100"
+            className="admin-glass-pill mt-3 px-4 py-2 text-xs font-semibold text-red-700"
           >
             Try again
           </button>
@@ -478,7 +480,7 @@ export default function InventoryPage() {
       ) : (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
           {/* Table */}
-          <div className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
+          <div className="admin-glass-card overflow-hidden">
             {filteredProducts.length === 0 ? (
               <div className="p-12 text-center">
                 <p className="text-lg font-medium text-[#831843]">
@@ -494,7 +496,7 @@ export default function InventoryPage() {
                     setSelectedStatus("all");
                     setCurrentPage(1);
                   }}
-                  className="mt-4 rounded-xl bg-pink-50 px-4 py-2 text-sm font-medium text-pink-700 transition hover:bg-pink-100"
+                  className="admin-glass-button mt-4 px-4 py-2 text-sm font-medium"
                 >
                   Clear Filters
                 </button>
@@ -503,13 +505,13 @@ export default function InventoryPage() {
               <>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] text-left text-sm">
-                    <thead className="bg-[#fdf6ec] text-[#831843]">
+                    <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
                       <tr>
                         {["Product", "Price", "Rating", "Stock", "Status"].map(
                           (heading) => (
                             <th
                               key={heading}
-                              className="border-b border-[#f0e2d0] px-4 py-3 text-[11px] font-semibold uppercase tracking-wider"
+                              className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider"
                             >
                               {heading}
                             </th>
@@ -532,7 +534,7 @@ export default function InventoryPage() {
                         return (
                           <tr
                             key={product.id}
-                            className="border-b border-pink-50 transition last:border-0 hover:bg-[#fdf6ec]/60"
+                            className="border-b border-white/50 transition last:border-0 hover:bg-white/35"
                           >
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-3">
@@ -606,7 +608,7 @@ export default function InventoryPage() {
                 </div>
 
                 {/* Pagination */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-pink-100 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/60 px-4 py-3">
                   <p className="text-xs text-[#9d6b82]">
                     Showing {startIndex + 1}–
                     {Math.min(
@@ -623,7 +625,7 @@ export default function InventoryPage() {
                         setCurrentPage((page) => Math.max(1, page - 1))
                       }
                       disabled={currentPage === 1}
-                      className="rounded-full border border-pink-100 px-3 py-1.5 text-xs font-medium text-[#831843] transition hover:bg-pink-50 disabled:opacity-40"
+                      className="admin-glass-pill rounded-full px-3 py-1.5 text-xs font-medium text-[#831843] disabled:opacity-40"
                     >
                       Previous
                     </button>
@@ -640,7 +642,7 @@ export default function InventoryPage() {
                         )
                       }
                       disabled={currentPage >= totalPages}
-                      className="rounded-full border border-pink-100 px-3 py-1.5 text-xs font-medium text-[#831843] transition hover:bg-pink-50 disabled:opacity-40"
+                      className="admin-glass-pill rounded-full px-3 py-1.5 text-xs font-medium text-[#831843] disabled:opacity-40"
                     >
                       Next
                     </button>
@@ -652,7 +654,7 @@ export default function InventoryPage() {
 
           {/* Side panels */}
           <aside className="space-y-5">
-            <section className="rounded-2xl border border-[#f0e2d0] bg-gradient-to-b from-[#fdf6ec] to-white p-5 shadow-sm">
+            <section className="admin-glass-card p-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#831843]">
                   Needs Attention
@@ -666,7 +668,7 @@ export default function InventoryPage() {
               </p>
 
               {attentionList.length === 0 ? (
-                <p className="mt-4 rounded-xl bg-white p-3 text-xs text-[#9d6b82]">
+                <p className="admin-glass-input mt-4 p-3 text-xs text-[#9d6b82]">
                   Everything is well stocked.
                 </p>
               ) : (
@@ -681,7 +683,7 @@ export default function InventoryPage() {
                     return (
                       <li
                         key={product.id}
-                        className="flex items-center gap-3 rounded-xl bg-white/80 p-2.5 ring-1 ring-[#f0e2d0]"
+                        className="admin-glass-input flex items-center gap-3 p-2.5"
                       >
                         <img
                           src={product.image}
@@ -721,7 +723,7 @@ export default function InventoryPage() {
               )}
             </section>
 
-            <section className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+            <section className="admin-glass-card p-5">
               <h2 className="text-sm font-bold uppercase tracking-wider text-[#831843]">
                 Top Categories
               </h2>

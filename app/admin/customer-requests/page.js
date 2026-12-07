@@ -207,12 +207,12 @@ export default function CustomerRequestsPage() {
             type="button"
             onClick={refreshRequests}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-xl border border-pink-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50 disabled:opacity-50"
+            className="admin-glass-pill flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#831843] disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
-          <span className="rounded-xl border border-pink-100 bg-white px-4 py-2 text-xs font-semibold text-[#831843] shadow-sm">
+          <span className="admin-glass-pill px-4 py-2 text-xs font-semibold text-[#831843]">
             {filteredRequests.length} Requests
           </span>
         </div>
@@ -223,7 +223,7 @@ export default function CustomerRequestsPage() {
         {stats.map((stat) => (
           <article
             key={stat.label}
-            className={`rounded-2xl border bg-white p-5 shadow-sm ${stat.cls}`}
+            className="admin-glass-card p-5"
           >
             <p className="text-xs font-semibold uppercase tracking-wider text-[#7c4a5e]">
               {stat.label}
@@ -240,7 +240,7 @@ export default function CustomerRequestsPage() {
       </div>
 
       {/* Search & Status Filter */}
-      <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-pink-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="admin-glass-card mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9d6b82]" />
           <input
@@ -248,14 +248,14 @@ export default function CustomerRequestsPage() {
             placeholder="Search by name, email, phone, subject, or message..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-pink-100 bg-[#fdf2f8]/40 py-2.5 pl-10 pr-4 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:bg-white focus:ring-2 focus:ring-pink-100"
+            className="admin-glass-input w-full py-2.5 pl-10 pr-4 text-sm text-[#3f1d2e] outline-none"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-pink-100 bg-white px-3.5 py-2.5 text-sm font-medium text-[#831843] outline-none transition focus:border-pink-300"
+          className="admin-glass-input px-3.5 py-2.5 text-sm font-medium text-[#831843] outline-none"
         >
           <option value="all">All Statuses</option>
           <option value="New">New</option>
@@ -276,12 +276,12 @@ export default function CustomerRequestsPage() {
           {[...Array(5)].map((_, i) => (
             <div
               key={i}
-              className="h-16 animate-pulse rounded-2xl border border-pink-100 bg-white/80"
+              className="admin-glass-card h-16 animate-pulse"
             />
           ))}
         </div>
       ) : filteredRequests.length === 0 ? (
-        <div className="rounded-2xl border border-pink-100 bg-white px-6 py-16 text-center shadow-sm">
+        <div className="admin-glass-card px-6 py-16 text-center">
           <MessageSquare className="mx-auto h-10 w-10 text-pink-300" />
           <h2 className="mt-3 font-playfair text-xl text-[#831843]">
             No Customer Requests Found
@@ -291,10 +291,10 @@ export default function CustomerRequestsPage() {
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
+        <div className="admin-glass-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-pink-100 bg-[#fdf2f8]/70 text-xs uppercase tracking-wider text-[#7c4a5e]">
+              <thead className="border-b border-white/60 bg-white/40 text-xs uppercase tracking-wider text-[#7c4a5e]">
                 <tr>
                   <th className="px-5 py-3.5 font-semibold">Customer</th>
                   <th className="px-5 py-3.5 font-semibold">Phone</th>
@@ -304,11 +304,11 @@ export default function CustomerRequestsPage() {
                   <th className="px-5 py-3.5 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pink-50">
+              <tbody className="divide-y divide-white/50">
                 {filteredRequests.map((item) => (
                   <tr
                     key={item.id}
-                    className="transition hover:bg-pink-50/30"
+                    className="transition hover:bg-white/35"
                   >
                     <td className="px-5 py-4 align-top">
                       <p className="font-semibold text-[#3f1d2e]">{item.name}</p>
@@ -345,7 +345,7 @@ export default function CustomerRequestsPage() {
                         <button
                           type="button"
                           onClick={() => openDetail(item)}
-                          className="rounded-lg border border-pink-200 px-3 py-1.5 text-xs font-semibold text-[#831843] transition hover:bg-pink-50"
+                          className="admin-glass-pill rounded-lg px-3 py-1.5 text-xs font-semibold text-[#831843]"
                         >
                           View
                         </button>
@@ -354,7 +354,7 @@ export default function CustomerRequestsPage() {
                           onClick={() => handleDelete(item.id)}
                           disabled={deletingId === item.id}
                           aria-label="Delete request"
-                          className="rounded-lg border border-red-100 p-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                          className="admin-glass-pill rounded-lg p-1.5 text-red-600 disabled:opacity-50"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -375,8 +375,8 @@ export default function CustomerRequestsPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-pink-100 bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-4 border-b border-pink-100 pb-4">
+          <div className="admin-glass-modal max-h-[90vh] w-full max-w-xl overflow-y-auto p-6">
+            <div className="flex items-start justify-between gap-4 border-b border-white/60 pb-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-pink-600">
                   Customer Request Details
@@ -422,7 +422,7 @@ export default function CustomerRequestsPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-[#7c4a5e]">
                 Message
               </p>
-              <div className="mt-1.5 whitespace-pre-wrap rounded-xl border border-pink-100 bg-white p-4 text-sm leading-6 text-[#3f1d2e]">
+              <div className="admin-glass-input mt-1.5 whitespace-pre-wrap p-4 text-sm leading-6 text-[#3f1d2e]">
                 {selected.message}
               </div>
             </div>
@@ -435,7 +435,7 @@ export default function CustomerRequestsPage() {
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none focus:border-pink-300"
+                  className="admin-glass-input mt-1.5 w-full px-3 py-2 text-sm text-[#3f1d2e] outline-none"
                 >
                   <option value="New">New</option>
                   <option value="In Progress">In Progress</option>
@@ -452,7 +452,7 @@ export default function CustomerRequestsPage() {
                   value={editNote}
                   onChange={(e) => setEditNote(e.target.value)}
                   placeholder="Optional internal note on how this request was handled..."
-                  className="mt-1.5 w-full rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none focus:border-pink-300"
+                  className="admin-glass-input mt-1.5 w-full px-3 py-2 text-sm text-[#3f1d2e] outline-none"
                 />
               </div>
 
@@ -460,7 +460,7 @@ export default function CustomerRequestsPage() {
                 <button
                   type="button"
                   onClick={() => handleDelete(selected.id)}
-                  className="rounded-xl border border-red-200 px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                  className="admin-glass-pill px-4 py-2 text-xs font-semibold text-red-600"
                 >
                   Delete Request
                 </button>
@@ -469,14 +469,14 @@ export default function CustomerRequestsPage() {
                   <button
                     type="button"
                     onClick={() => setSelected(null)}
-                    className="rounded-xl border border-pink-200 px-4 py-2 text-xs font-semibold text-[#831843] transition hover:bg-pink-50"
+                    className="admin-glass-pill px-4 py-2 text-xs font-semibold text-[#831843]"
                   >
                     Close
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="rounded-xl bg-pink-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-pink-700 disabled:opacity-60"
+                    className="admin-glass-button px-5 py-2 text-xs font-semibold disabled:opacity-60"
                   >
                     {saving ? "Saving..." : "Save Update"}
                   </button>

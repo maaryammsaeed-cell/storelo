@@ -3,8 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { getStockState } from "@/lib/product";
 
-export default function NewInSection({ limit = 6 }) {
+export default function NewInSection({
+  limit = 6,
+  lowStockLimit,
+  allowBackorder,
+}) {
   const [products, setProducts] = useState(null); // null = loading
   const [paused, setPaused] = useState(false);
   const trackRef = useRef(null);
@@ -27,23 +32,37 @@ export default function NewInSection({ limit = 6 }) {
     };
   }, []);
 
-  // ── Tiles: admin ke chune hue, warna newest ──
-  const picked = (products || []).filter(
-    (p) => p.showInNewIn === true && p.image
-  );
+  const catalog = (products || []).filter((p) => {
+    // Exclusive products New In mein na aayein
+    if (p.showInHero === true) return false;
+
+    const state = getStockState(p, { lowStockLimit, allowBackorder }).state;
+
+    // Sirf available / low stock / preorder
+    return (
+      state === "available" || state === "low_stock" || state === "preorder"
+    );
+  });
+
+  // Admin ne jo products "New In" ke liye chune hain.
+  // ⚠️ Field ka naam apne product schema ke mutabiq badal lein.
+  const picked = catalog.filter((p) => p.showInNewIn === true);
 
   const list = picked.length
     ? [...picked].sort(
         (a, b) => Number(a.newInOrder || 0) - Number(b.newInOrder || 0)
       )
-    : (products || []).slice(0, limit);
+    : catalog.slice(0, limit);
 
-  const tiles = list.slice(0, limit).map((p) => ({
-    id: p.id || p._id,
-    image: p.image,
-    label: p.category || p.title,
-    href: "/shop",  
-  }));
+  const tiles = list
+    .filter((p) => p.image) // image na ho to next/image crash karta hai
+    .slice(0, limit)
+    .map((p) => ({
+      id: p.id || p._id,
+      image: p.image,
+      label: p.title || p.category,
+      href: "/shop",
+    }));
 
   // ── Arrows ──
   const slide = (dir) => {
@@ -129,9 +148,12 @@ export default function NewInSection({ limit = 6 }) {
                   />
                 </div>
 
-                <p className="mt-4 text-center text-[11px] uppercase tracking-[0.25em] text-[#2C2523]">
-                  {tile.label}
-                </p>
+                <p
+  title={tile.label}
+  className="mt-4 line-clamp-2 text-center text-[11px] uppercase tracking-[0.25em] text-[#2C2523]"
+>
+  {tile.label}
+</p>
               </Link>
             ))}
           </div>

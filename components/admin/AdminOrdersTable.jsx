@@ -178,7 +178,7 @@ async function exportPDF() {
         <div>
           <h1 className="font-playfair text-3xl text-[#831843] sm:text-4xl">
             {pageTitle}
-            <span className="ml-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-pink-100 font-sans text-sm font-bold text-pink-700">
+            <span className="admin-glass-pill ml-3 inline-flex h-7 w-7 items-center justify-center rounded-full font-sans text-sm font-bold text-pink-700">
               {filteredOrders.length}
             </span>
           </h1>
@@ -189,7 +189,7 @@ async function exportPDF() {
           <button
             onClick={() => fetchOrders()}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-lg border border-pink-200 bg-white px-3 py-2 text-xs font-semibold text-[#831843] transition hover:bg-pink-50 disabled:opacity-50"
+            className="admin-glass-pill flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#831843] disabled:opacity-50"
           >
             <svg
               viewBox="0 0 24 24"
@@ -209,10 +209,10 @@ async function exportPDF() {
           <div className="relative" ref={exportDropdownRef}>
             <button
               onClick={() => setShowExport((v) => !v)}
-              className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+              className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold transition ${
                 showExport
-                  ? "border-pink-400 bg-pink-50 text-pink-700"
-                  : "border-pink-200 bg-white text-[#831843] hover:bg-pink-50"
+                  ? "admin-glass-active text-pink-700"
+                  : "admin-glass-pill text-[#831843]"
               }`}
             >
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
@@ -224,18 +224,18 @@ async function exportPDF() {
             </button>
 
             {showExport && (
-              <div className="absolute right-0 top-10 z-30 w-44 overflow-hidden rounded-xl border border-pink-100 bg-white shadow-xl">
+              <div className="admin-glass-modal absolute right-0 top-10 z-30 w-44 overflow-hidden">
                 <button
                   onClick={exportCSV}
-                  className="flex w-full items-center gap-2.5 px-4 py-3 text-left text-xs text-[#3f1d2e] transition hover:bg-pink-50"
+                  className="flex w-full items-center gap-2.5 px-4 py-3 text-left text-xs text-[#3f1d2e] transition hover:bg-white/60"
                 >
                   <span className="text-base">📊</span>
                   Export Excel (CSV)
                 </button>
-                <div className="mx-3 h-px bg-pink-50" />
+                <div className="mx-3 h-px bg-white/60" />
                 <button
                   onClick={exportPDF}
-                  className="flex w-full items-center gap-2.5 px-4 py-3 text-left text-xs text-[#3f1d2e] transition hover:bg-pink-50"
+                  className="flex w-full items-center gap-2.5 px-4 py-3 text-left text-xs text-[#3f1d2e] transition hover:bg-white/60"
                 >
                   <span className="text-base">📄</span>
                   Export PDF
@@ -267,7 +267,7 @@ async function exportPDF() {
               setSearchQuery(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full rounded-lg border border-pink-100 bg-white py-2.5 pl-9 pr-4 text-sm text-[#3f1d2e] outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-100"
+            className="admin-glass-input w-full py-2.5 pl-9 pr-4 text-sm text-[#3f1d2e] outline-none"
           />
         </div>
 
@@ -275,10 +275,10 @@ async function exportPDF() {
         <div className="relative" ref={columnDropdownRef}>
           <button
             onClick={() => setShowColumns((v) => !v)}
-            className={`flex items-center gap-1.5 rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${
+            className={`flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold transition ${
               showColumns
-                ? "border-pink-400 bg-pink-50 text-pink-700"
-                : "border-pink-100 bg-white text-[#831843] hover:bg-pink-50"
+                ? "admin-glass-active text-pink-700"
+                : "admin-glass-pill text-[#831843]"
             }`}
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
@@ -291,7 +291,7 @@ async function exportPDF() {
           </button>
 
           {showColumns && (
-            <div className="absolute right-0 top-11 z-30 w-52 rounded-xl border border-pink-100 bg-white p-3 shadow-xl">
+            <div className="admin-glass-modal absolute right-0 top-11 z-30 w-52 p-3">
               <p className="mb-2.5 text-[10px] font-bold uppercase tracking-wider text-[#9d6b82]">
                 Toggle Columns
               </p>
@@ -300,7 +300,7 @@ async function exportPDF() {
                   <div
                     key={key}
                     onClick={() => toggleColumn(key)}
-                    className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 transition hover:bg-pink-50"
+                    className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 transition hover:bg-white/50"
                   >
                     <span className="text-xs text-[#3f1d2e]">{label}</span>
                     <div
@@ -326,23 +326,23 @@ async function exportPDF() {
       {loading ? (
         <div className="space-y-3">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-14 animate-pulse rounded-xl bg-pink-50" />
+            <div key={i} className="h-14 animate-pulse rounded-2xl bg-white/45" />
           ))}
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center text-sm text-rose-700">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-6 text-center text-sm text-rose-700 backdrop-blur">
           {error}
         </div>
       ) : filteredOrders.length === 0 ? (
-        <div className="rounded-xl border border-pink-100 bg-white p-12 text-center">
+        <div className="admin-glass-card p-12 text-center">
           <p className="text-sm font-medium text-[#831843]">No orders found</p>
           <p className="mt-1 text-xs text-[#9d6b82]">Try adjusting your search.</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-pink-100 bg-white shadow-sm">
+        <div className="admin-glass-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-pink-100 bg-pink-50 text-xs font-semibold uppercase tracking-wider text-[#9d6b82]">
+              <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#9d6b82]">
                 <tr>
                   <th className="px-4 py-3">#</th>
                   {columns.order && <th className="px-4 py-3">Order ID</th>}
@@ -355,7 +355,7 @@ async function exportPDF() {
               </thead>
               <tbody>
                 {currentItems.map((order, index) => (
-                  <tr key={order.id} className="border-b border-pink-50 transition hover:bg-pink-50/40">
+                  <tr key={order.id} className="border-b border-white/50 last:border-0 transition hover:bg-white/35">
                     <td className="px-4 py-3.5 text-xs text-[#9d6b82]">{startIndex + index + 1}</td>
 
                     {columns.order && (
@@ -421,7 +421,7 @@ async function exportPDF() {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => setSelectedOrder(order)}
-                            className="rounded-lg border border-pink-200 bg-white p-1.5 text-[#831843] transition hover:bg-pink-50"
+                            className="admin-glass-pill rounded-lg p-1.5 text-[#831843]"
                             title="View Invoice"
                           >
                             <svg
@@ -437,7 +437,7 @@ async function exportPDF() {
                           </button>
                           <Link
                             href="/admin/orders/manage"
-                            className="rounded-lg border border-pink-200 bg-white p-1.5 text-[#831843] transition hover:bg-pink-50"
+                            className="admin-glass-pill rounded-lg p-1.5 text-[#831843]"
                             title="Manage"
                           >
                             <svg
@@ -473,7 +473,7 @@ async function exportPDF() {
             <button
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => p - 1)}
-              className="rounded-lg border border-pink-200 bg-white px-3 py-1.5 font-medium text-[#831843] transition hover:bg-pink-50 disabled:opacity-40"
+              className="admin-glass-pill px-3 py-1.5 font-medium text-[#831843] disabled:opacity-40"
             >
               Previous
             </button>
@@ -483,7 +483,7 @@ async function exportPDF() {
             <button
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((p) => p + 1)}
-              className="rounded-lg border border-pink-200 bg-white px-3 py-1.5 font-medium text-[#831843] transition hover:bg-pink-50 disabled:opacity-40"
+              className="admin-glass-pill px-3 py-1.5 font-medium text-[#831843] disabled:opacity-40"
             >
               Next
             </button>
@@ -496,9 +496,9 @@ async function exportPDF() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div
             id="print-area"
-            className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl border border-pink-100 bg-white p-6 shadow-xl"
+            className="admin-glass-modal max-h-[85vh] w-full max-w-md overflow-y-auto p-6"
           >
-            <div className="flex items-start justify-between border-b border-pink-100 pb-4">
+            <div className="flex items-start justify-between border-b border-white/60 pb-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-pink-600">Invoice</p>
                 <h3 className="font-playfair text-2xl text-[#831843]">{selectedOrder.orderNumber}</h3>
@@ -572,13 +572,13 @@ async function exportPDF() {
             <div className="no-print mt-5 flex justify-end gap-2">
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="rounded-lg border border-pink-200 px-4 py-2 text-xs font-semibold text-[#831843] hover:bg-pink-50"
+                className="admin-glass-pill px-4 py-2 text-xs font-semibold text-[#831843]"
               >
                 Close
               </button>
               <button
                 onClick={() => window.print()}
-                className="rounded-lg bg-pink-600 px-4 py-2 text-xs font-semibold text-white hover:bg-pink-700"
+                className="admin-glass-button px-4 py-2 text-xs font-semibold"
               >
                 Print
               </button>

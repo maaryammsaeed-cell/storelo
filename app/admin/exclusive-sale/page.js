@@ -20,7 +20,7 @@ const EMPTY_FORM = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100";
+  "admin-glass-input w-full px-3.5 py-2.5 text-sm text-[#3f1d2e] placeholder:text-[#9d6b82]/75 outline-none";
 
 export default function ExclusiveSalePage() {
   const currency = useCurrency();
@@ -190,6 +190,11 @@ export default function ExclusiveSalePage() {
       setFormError("A release date is required for preorder products."); return;
     }
 
+    if (selected.length >= MAX_PRODUCTS) {
+      setFormError(`Exclusive Sale is full (max ${MAX_PRODUCTS}). Remove one first.`);
+      return;
+    }
+
     setSaving(true);
     try {
       let finalImage = form.image || "/images/products/tshirt.jpg";
@@ -216,6 +221,13 @@ export default function ExclusiveSalePage() {
           description: form.description.trim(),
           allowBackorder: storeAllowBackorder && form.allowBackorder === true,
           preorderReleaseDate: form.preorderReleaseDate || null,
+          // Naya product khud hi Exclusive Sale mein add ho
+          showInHero: true,
+          heroOrder: selected.length
+            ? Math.max(...selected.map((item) => Number(item.heroOrder) || 0)) + 1
+            : 1,
+          // Exclusive product New In mein na jaye
+          showInNewIn: false,
         }),
       });
 
@@ -250,13 +262,13 @@ export default function ExclusiveSalePage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-pink-700 shadow-sm ring-1 ring-pink-100">
+          <span className="admin-glass-pill rounded-full px-4 py-2 text-xs font-semibold text-pink-700">
             {selected.length} / {MAX_PRODUCTS} selected
           </span>
           <button
             type="button"
             onClick={openAddForm}
-            className="rounded-xl bg-[#b37b95] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+            className="admin-glass-button px-4 py-2 text-sm font-medium"
           >
             + Add Product
           </button>
@@ -286,7 +298,7 @@ export default function ExclusiveSalePage() {
       {formOpen && (
         <form
           onSubmit={handleSubmit}
-          className="mb-6 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm"
+          className="admin-glass-card mb-6 p-6"
         >
           <h2 className="mb-4 font-playfair text-xl text-[#831843]">New Product</h2>
 
@@ -330,7 +342,7 @@ export default function ExclusiveSalePage() {
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-[#7c4a5e]">Allow Backorder</label>
-              <label className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm ${storeAllowBackorder ? "border-pink-100 bg-white text-[#3f1d2e]" : "cursor-not-allowed border-pink-100/60 bg-stone-50 text-[#9d6b82]"}`}>
+              <label className={`admin-glass-input flex items-center gap-2 px-3.5 py-2.5 text-sm ${storeAllowBackorder ? "text-[#3f1d2e]" : "cursor-not-allowed text-[#9d6b82] opacity-70"}`}>
                 <input
                   type="checkbox"
                   checked={storeAllowBackorder && form.allowBackorder}
@@ -359,7 +371,7 @@ export default function ExclusiveSalePage() {
                     <img src={previewUrl} alt="Preview" className="h-full w-full object-cover" />
                   </div>
                 ) : null}
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-pink-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-pink-700">
+                <label className="admin-glass-button inline-flex cursor-pointer items-center gap-2 px-4 py-2.5 text-xs font-semibold">
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
@@ -384,14 +396,14 @@ export default function ExclusiveSalePage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-pink-600 px-5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700 disabled:opacity-50"
+              className="admin-glass-button px-5 py-2 text-sm font-medium disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save Product"}
             </button>
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-xl border border-pink-200 bg-white px-5 py-2 text-sm font-medium text-[#831843] transition hover:bg-pink-50"
+              className="admin-glass-pill px-5 py-2 text-sm font-medium text-[#831843]"
             >
               Cancel
             </button>
@@ -400,18 +412,18 @@ export default function ExclusiveSalePage() {
       )}
 
       {/* ── Selected products ── */}
-      <div className="mb-6 overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 px-4 py-3">
+      <div className="admin-glass-card mb-6 overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/60 px-5 py-3.5">
           <div>
             <p className="text-sm font-semibold text-[#831843]">Products in Exclusive Sale</p>
             <p className="text-xs text-[#9d6b82]">Order changes are saved automatically when you leave the field.</p>
           </div>
-          <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-medium text-pink-700">Max {MAX_PRODUCTS}</span>
+          <span className="admin-glass-pill rounded-full px-3 py-1 text-xs font-medium text-pink-700">Max {MAX_PRODUCTS}</span>
         </div>
 
         {loading ? (
           <div className="animate-pulse space-y-3 p-4">
-            {[...Array(3)].map((_, i) => <div key={i} className="h-10 rounded bg-pink-50" />)}
+            {[...Array(3)].map((_, i) => <div key={i} className="h-10 rounded-xl bg-white/45" />)}
           </div>
         ) : selected.length === 0 ? (
           <p className="px-4 py-10 text-center text-sm text-[#9d6b82]">
@@ -420,18 +432,18 @@ export default function ExclusiveSalePage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-pink-50 text-[#831843]">
+              <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
                 <tr>
-                  <th className="px-4 py-2 font-medium">Order</th>
-                  <th className="px-4 py-2 font-medium">Product</th>
-                  <th className="px-4 py-2 font-medium">Price</th>
-                  <th className="px-4 py-2 font-medium">Stock</th>
-                  <th className="px-4 py-2 text-right font-medium">Actions</th>
+                  <th className="px-4 py-2.5 font-medium">Order</th>
+                  <th className="px-4 py-2.5 font-medium">Product</th>
+                  <th className="px-4 py-2.5 font-medium">Price</th>
+                  <th className="px-4 py-2.5 font-medium">Stock</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {selected.map((product) => (
-                  <tr key={product.id} className="border-b border-pink-100 last:border-0 hover:bg-pink-50/40">
+                  <tr key={product.id} className="border-b border-white/50 last:border-0 transition hover:bg-white/35">
                     <td className="px-4 py-3">
                       <input
                         type="number" min="0"
@@ -439,13 +451,13 @@ export default function ExclusiveSalePage() {
                         onChange={(e) => changeOrder(product, e.target.value)}
                         onBlur={() => saveOrder(product)}
                         onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                        className="w-20 rounded-lg border border-pink-100 bg-white px-2 py-1 text-sm text-[#3f1d2e] outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-100"
+                        className="admin-glass-input w-20 px-2.5 py-1 text-sm text-[#3f1d2e] outline-none"
                       />
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={product.image} alt={product.title} className="h-10 w-10 rounded-lg border border-pink-100 object-cover" />
+                        <img src={product.image} alt={product.title} className="h-10 w-10 rounded-lg border border-white/80 object-cover" />
                         <span className="font-medium text-[#831843]">{product.title}</span>
                       </div>
                     </td>
@@ -457,7 +469,7 @@ export default function ExclusiveSalePage() {
                           type="button"
                           onClick={() => removeFromSale(product)}
                           disabled={Boolean(savingId)}
-                          className="rounded-lg border border-rose-200 px-3 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                          className="admin-glass-pill px-3 py-1 text-xs font-medium text-rose-600 disabled:opacity-50"
                         >
                           {savingId === product.id ? "Removing..." : "Remove"}
                         </button>

@@ -5,6 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
 
+// Subscribed Mail List aakhri dafa kab dekhi gayi (naye subscribers ka badge isi se clear hota hai)
+const SUBSCRIBERS_SEEN_KEY = "storelo_subscribers_seen_at_v2";
+
 const navItems = [
   { label: "Dashboard Overview", href: "/admin", icon: "grid" },
   {
@@ -28,21 +31,20 @@ const navItems = [
     ],
   },
   {
-  label: "Orders",
-  icon: "receipt",
-  baseHref: "/admin/orders",
-  subItems: [
-    { label: "All Orders", href: "/admin/orders" },
-    { label: "Pending", href: "/admin/orders/pending" },
-    { label: "Confirmed", href: "/admin/orders/confirmed" },
-    { label: "Processing", href: "/admin/orders/processing" },
-    { label: "Ready for Delivery", href: "/admin/orders/ready-for-delivery" },
-    { label: "On the Way", href: "/admin/orders/on-the-way" },
-    { label: "Delivered", href: "/admin/orders/delivered" },
-    { label: "Manage", href: "/admin/orders/manage" },
-  ],
-},
-
+    label: "Orders",
+    icon: "receipt",
+    baseHref: "/admin/orders",
+    subItems: [
+      { label: "All Orders", href: "/admin/orders" },
+      { label: "Pending", href: "/admin/orders/pending", badge: "orders" },
+      { label: "Confirmed", href: "/admin/orders/confirmed" },
+      { label: "Processing", href: "/admin/orders/processing" },
+      { label: "Ready for Delivery", href: "/admin/orders/ready-for-delivery" },
+      { label: "On the Way", href: "/admin/orders/on-the-way" },
+      { label: "Delivered", href: "/admin/orders/delivered" },
+      { label: "Manage", href: "/admin/orders/manage" },
+    ],
+  },
   {
     label: "Customers",
     icon: "users",
@@ -62,24 +64,22 @@ const navItems = [
     ],
   },
   {
-  label: "Advertisement",
-  icon: "chart",
-  baseHref: "/admin/advertising/banners",
-  subItems: [
-    { label: "Banners", href: "/admin/advertising/banners" },
-  ],
-},
-   {
-        label: "Employees",
-        icon: "users",
-        baseHref: "/admin/employees",
-        subItems: [
-          { label: "Employee Role", href: "/admin/employee-roles" },
-          { label: "Add New", href: "/admin/employees/add" },
-          { label: "Employees List", href: "/admin/employees" },
-        ],
-      },
-  
+    label: "Advertisement",
+    icon: "chart",
+    baseHref: "/admin/advertising/banners",
+    subItems: [{ label: "Banners", href: "/admin/advertising/banners" }],
+  },
+  {
+    label: "Employees",
+    icon: "users",
+    baseHref: "/admin/employees",
+    subItems: [
+      { label: "Employee Role", href: "/admin/employee-roles" },
+      { label: "Add New", href: "/admin/employees/add" },
+      { label: "Employees List", href: "/admin/employees" },
+    ],
+  },
+
   { label: "EXCLUSIVE SALE", href: "/admin/exclusive-sale", icon: "star" },
   { label: "Customer Requests", href: "/admin/customer-requests", icon: "inbox" },
   { label: "Subscribed Mail List", href: "/admin/subscribed-mails", icon: "mail" },
@@ -243,6 +243,25 @@ function isMenuActive(item, pathname) {
   );
 }
 
+function SidebarBadge({ count }) {
+  if (!count) return null;
+
+  return (
+    <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-br from-[#ec008c] to-[#db2777] px-1.5 text-[10px] font-bold leading-none text-white shadow-sm">
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
+function badgeFor(item, badges) {
+  if (item.href === "/admin/notifications") return badges.notifications;
+  if (item.href === "/admin/customer-requests") return badges.requests;
+  if (item.baseHref === "/admin/inventory") return badges.lowStock;
+  if (item.href === "/admin/subscribed-mails") return badges.subscribers;
+  if (item.baseHref === "/admin/customers") return badges.customers;
+  return 0;
+}
+
 export default function AdminSidebar({ email, storeName = "Storelo" }) {
   const pathname = usePathname();
 
@@ -258,6 +277,88 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
     });
   }, [pathname]);
 
+  // Subscribed Mail List khulte hi naye subscribers ka badge clear
+  useEffect(() => {
+    if (!pathname.startsWith("/admin/subscribed-mails")) return;
+    localStorage.setItem(SUBSCRIBERS_SEEN_KEY, new Date().toISOString());
+    window.dispatchEvent(new Event("storelo:badges-refresh"));
+  }, [pathname]);
+
+  const [badges, setBadges] = useState({
+    notifications: 0,
+    orders: 0,
+    requests: 0,
+    lowStock: 0,
+    subscribers: 0,
+    customers: 0,
+  });
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadBadges() {
+      try {
+        // Agar mail list kabhi nahi kholi, to sab existing subscribers "naye"
+        // hain (badge 0 na rahe). Page kholne par seen = us waqt ka time.
+        const subscribersSeenAt =
+          localStorage.getItem(SUBSCRIBERS_SEEN_KEY) ||
+          "1970-01-01T00:00:00.000Z";
+
+        const [countsRes, notifRes] = await Promise.all([
+          fetch(
+            `/api/admin/badges?since=${encodeURIComponent(subscribersSeenAt)}`,
+            { cache: "no-store" }
+          ),
+          fetch("/api/notifications", { cache: "no-store" }),
+        ]);
+
+        const counts = await countsRes.json().catch(() => ({}));
+        const list = await notifRes.json().catch(() => []);
+
+        let readIds = new Set();
+        try {
+          readIds = new Set(
+            JSON.parse(
+              localStorage.getItem("storelo_read_notifications") || "[]"
+            )
+          );
+        } catch {}
+
+        const unread = Array.isArray(list)
+          ? list.filter((item) => !readIds.has(item.id)).length
+          : 0;
+
+        if (active) {
+          setBadges({
+            // Toggle OFF → badge sidebar se gayab
+            notifications:
+              counts.showNotifications === false ? 0 : unread,
+            orders:
+              counts.showOrders === false ? 0 : Number(counts.orders) || 0,
+            requests: Number(counts.requests) || 0,
+            lowStock: Number(counts.lowStock) || 0,
+            // API "subscribedMails" key bhejti hai
+            subscribers: Number(counts.subscribedMails) || 0,
+            customers: Number(counts.customers) || 0,
+          });
+        }
+      } catch {
+        // silent — badge fail ho to page na ruke
+      }
+    }
+
+    loadBadges();
+    const timer = setInterval(loadBadges, 30000);
+
+    window.addEventListener("storelo:badges-refresh", loadBadges);
+
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("storelo:badges-refresh", loadBadges);
+    };
+  }, []);
+
   function toggleMenu(label) {
     setOpenMenus((prev) => ({
       ...prev,
@@ -266,7 +367,7 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
   }
 
   return (
-    <aside className="w-full shrink-0 border-b border-pink-100 bg-white/90 md:flex md:min-h-screen md:w-64 md:flex-col md:border-b-0 md:border-r">
+  <aside className="admin-glass-sidebar no-print w-full shrink-0 md:sticky md:top-4 md:my-4 md:ml-4 md:flex md:h-[calc(100vh-2rem)] md:w-64 md:flex-col md:overflow-y-auto md:rounded-[26px]">
       <div className="px-6 py-6">
         <p className="text-[11px] uppercase tracking-[0.35em] text-pink-400">
           {storeName}
@@ -300,8 +401,8 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
                 <div
                   className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition ${
                     isSectionActive
-                      ? "bg-pink-100 font-medium text-[#9d174d]"
-                      : "text-[#7c4a5e] hover:bg-pink-50 hover:text-[#9d174d]"
+                      ? "admin-glass-active font-semibold text-[#9d174d]"
+                      : "text-[#7c4a5e] hover:bg-white/45 hover:text-[#9d174d]"
                   }`}
                 >
                   {/* Clicking the main name navigates to the View page & opens the submenu */}
@@ -314,6 +415,7 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
                   >
                     <NavIcon name={item.icon} />
                     <span>{item.label}</span>
+                    <SidebarBadge count={badgeFor(item, badges)} />
                   </Link>
 
                   {/* Toggle chevron button */}
@@ -343,8 +445,8 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
                           href={sub.href}
                           className={`flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs transition ${
                             isSubActive
-                              ? "bg-pink-200/70 font-semibold text-[#831843]"
-                              : "text-[#9d6b82] hover:bg-pink-50 hover:text-[#831843]"
+                              ? "bg-white/60 font-semibold text-[#831843] shadow-sm ring-1 ring-white/80"
+                              : "text-[#9d6b82] hover:bg-white/40 hover:text-[#831843]"
                           }`}
                         >
                           <span
@@ -353,6 +455,9 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
                             }`}
                           />
                           <span>{sub.label}</span>
+                          {sub.badge && (
+                            <SidebarBadge count={badges[sub.badge]} />
+                          )}
                         </Link>
                       );
                     })}
@@ -374,18 +479,19 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
               href={item.href}
               className={`flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition ${
                 active
-                  ? "bg-pink-100 font-medium text-[#9d174d]"
-                  : "text-[#7c4a5e] hover:bg-pink-50 hover:text-[#9d174d]"
+                  ? "admin-glass-active font-semibold text-[#9d174d]"
+                  : "text-[#7c4a5e] hover:bg-white/45 hover:text-[#9d174d]"
               }`}
             >
               <NavIcon name={item.icon} />
-              {item.label}
+              <span className="flex-1">{item.label}</span>
+              <SidebarBadge count={badgeFor(item, badges)} />
             </Link>
           );
         })}
       </nav>
 
-      <div className="border-t border-pink-100 p-4 md:mt-auto">
+      <div className="border-t border-white/60 p-4 md:mt-auto">
         <LogoutButton />
       </div>
     </aside>

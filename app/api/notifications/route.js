@@ -7,6 +7,9 @@ import { listProducts } from "@/lib/repo/products";
 import { listOrders } from "@/lib/repo/orders";
 import { listCustomers } from "@/lib/repo/customers";
 
+// Ek response mein max itni notifications (purani 6/6/4 caps hata di gayi hain)
+const MAX_ITEMS = 100;
+
 async function getAdmin() {
   const cookieStore = await cookies();
   const token = cookieStore.get("admin_token")?.value;
@@ -48,6 +51,8 @@ export async function GET() {
     ]);
 
     const notifications = [];
+    // Sirf last 30 din ki activity
+const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
 
     // ---------- 1. Low / out of stock ----------
     products
@@ -58,7 +63,7 @@ export async function GET() {
           Number(product.stock) <= lowStockLimit
       )
       .sort((a, b) => Number(a.stock) - Number(b.stock))
-      .slice(0, 6)
+      .slice(0, MAX_ITEMS)
       .forEach((product) => {
         const stock = Number(product.stock);
 
@@ -77,22 +82,29 @@ export async function GET() {
       });
 
     // ---------- 2. Recent orders ----------
-    orders.slice(0, 6).forEach((order) => {
-      notifications.push({
-        id: `order-${order.id}`,
-        type: "order",
-        title: "New Order Received",
-        message: `Order #${order.orderNumber} placed by ${
-          order.customer?.name || "Customer"
-        } for ${formatPrice(order.totalAmount, currency)}.`,
-        createdAt: order.date || order.createdAt,
+    // Settings toggle band ho to order notifications skip
+    if (settings?.orderNotifications !== false) {
+     orders
+  .filter((order) => new Date(order.date || order.createdAt).getTime() >= cutoff)
+  .slice(0, MAX_ITEMS)
+  .forEach((order) => {
+        notifications.push({
+          id: `order-${order.id}`,
+          type: "order",
+          title: "New Order Received",
+          message: `Order #${order.orderNumber} placed by ${
+            order.customer?.name || "Customer"
+          } for ${formatPrice(order.totalAmount, currency)}.`,
+          createdAt: order.date || order.createdAt,
+        });
       });
-    });
+    }
 
     // ---------- 3. New customers ----------
     [...customers]
+     .filter((customer) => new Date(customer.joinedDate).getTime() >= cutoff)
       .sort((a, b) => new Date(b.joinedDate) - new Date(a.joinedDate))
-      .slice(0, 4)
+      .slice(0, MAX_ITEMS)
       .forEach((customer) => {
         const name =
           `${customer.name?.firstname || ""} ${
@@ -113,7 +125,7 @@ export async function GET() {
     );
 
     return NextResponse.json(
-      notifications.slice(0, 18).map((item) => ({
+      notifications.slice(0, MAX_ITEMS).map((item) => ({
         ...item,
         time: timeAgo(item.createdAt),
       }))

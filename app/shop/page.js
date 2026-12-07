@@ -12,10 +12,13 @@ export const instant = false;
 export default async function ShopPage() {
   await connection();
 
-  const [products, settings] = await Promise.all([
+  const [allProducts, settings] = await Promise.all([
     listProducts(),
     getSettings(),
   ]);
+
+  // Exclusive Sale wale products Shop All mein na dikhein
+  const products = allProducts.filter((p) => p.showInHero !== true);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#fdfcf9]">

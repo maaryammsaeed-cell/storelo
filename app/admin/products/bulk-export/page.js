@@ -23,19 +23,19 @@ export default function ProductBulkExportPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/admin/products/manage"
-            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+            className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
           >
             Manage Products
           </Link>
           <Link
             href="/admin/products"
-            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+            className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
           >
             View Products
           </Link>
           <Link
             href="/admin/products/bulk-import"
-            className="rounded-xl bg-pink-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+            className="admin-glass-button px-4 py-2 text-sm font-medium"
           >
             Go to Bulk Import
           </Link>
@@ -43,7 +43,7 @@ export default function ProductBulkExportPage() {
       </header>
 
       {/* Export card */}
-      <div className="mb-6 rounded-2xl border border-pink-100 bg-white p-6 shadow-sm">
+      <div className="admin-glass-card mb-6 p-6">
         <h2 className="font-playfair text-xl text-[#831843]">
           Export your product catalog
         </h2>
@@ -58,14 +58,14 @@ export default function ProductBulkExportPage() {
           <a
             href="/api/admin/products/bulk-export"
             download
-            className="rounded-xl bg-pink-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+            className="admin-glass-button px-5 py-2.5 text-sm font-medium"
           >
             Export Products
           </a>
           <a
             href="/api/admin/products/bulk-import"
             download
-            className="rounded-xl border border-pink-200 bg-white px-5 py-2.5 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+            className="admin-glass-pill px-5 py-2.5 text-sm font-semibold text-[#831843]"
           >
             Download Blank Template
           </a>
@@ -74,7 +74,7 @@ export default function ProductBulkExportPage() {
 
       {/* Steps */}
       <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+        <div className="admin-glass-card p-5">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-pink-500">
             STEP 1
           </p>
@@ -85,7 +85,7 @@ export default function ProductBulkExportPage() {
             Click Export Products to download all current products as a CSV file.
           </p>
         </div>
-        <div className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+        <div className="admin-glass-card p-5">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-pink-500">
             STEP 2
           </p>
@@ -97,7 +97,7 @@ export default function ProductBulkExportPage() {
             need.
           </p>
         </div>
-        <div className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+        <div className="admin-glass-card p-5">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-pink-500">
             STEP 3
           </p>
@@ -112,7 +112,7 @@ export default function ProductBulkExportPage() {
       </div>
 
       {/* Round-trip instructions */}
-      <div className="mb-6 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+      <div className="admin-glass-card mb-6 p-5">
         <h2 className="font-playfair text-xl text-[#831843]">
           How the round trip works
         </h2>
@@ -148,7 +148,7 @@ export default function ProductBulkExportPage() {
       </div>
 
       {/* Columns */}
-      <div className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+      <div className="admin-glass-card p-5">
         <h2 className="font-playfair text-xl text-[#831843]">
           Exported columns
         </h2>
@@ -160,7 +160,7 @@ export default function ProductBulkExportPage() {
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-pink-200 text-[#831843]">
+              <tr className="border-b border-white/60 text-[#831843]">
                 <th className="px-2 py-1.5 font-semibold">Column</th>
                 <th className="px-2 py-1.5 font-semibold">Required</th>
                 <th className="px-2 py-1.5 font-semibold">Example</th>
@@ -168,7 +168,7 @@ export default function ProductBulkExportPage() {
             </thead>
             <tbody>
               {IMPORT_COLUMNS.map((column) => (
-                <tr key={column.key} className="border-b border-pink-100/70">
+                <tr key={column.key} className="border-b border-white/50 last:border-0">
                   <td className="px-2 py-1.5 font-medium text-[#5b2b3d]">
                     {column.header}
                   </td>

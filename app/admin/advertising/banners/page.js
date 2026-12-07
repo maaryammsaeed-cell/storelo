@@ -4,11 +4,10 @@ import { useEffect, useState } from "react";
 
 const MAX_BANNERS = 6;
 
-const cardClass =
-  "rounded-2xl border border-pink-100 bg-white p-5 shadow-sm sm:p-6";
+const cardClass = "admin-glass-card p-5 sm:p-6";
 
 const inputClass =
-  "w-full rounded-xl border border-pink-100 bg-[#fdf2f8]/40 px-3 py-2.5 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:bg-white focus:ring-2 focus:ring-pink-100 disabled:opacity-60";
+  "admin-glass-input w-full px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none disabled:opacity-60";
 
 export default function BannersPage() {
   const [loading, setLoading] = useState(true);
@@ -157,7 +156,7 @@ export default function BannersPage() {
           href="/"
           target="_blank"
           rel="noreferrer"
-          className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+          className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
         >
           View Homepage
         </a>
@@ -196,7 +195,7 @@ export default function BannersPage() {
             {banners.map((banner, index) => (
               <div
                 key={index}
-                className="rounded-xl border border-pink-100 bg-[#fdf2f8]/30 p-3"
+                className="admin-glass-input p-3.5"
               >
                 <div className="flex flex-col gap-3 sm:flex-row">
                   {banner.image ? (
@@ -268,7 +267,7 @@ export default function BannersPage() {
                   <button
                     type="button"
                     onClick={() => removeBanner(index)}
-                    className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
+                    className="admin-glass-pill rounded-lg px-3 py-1.5 text-xs font-medium text-rose-600"
                   >
                     Remove
                   </button>
@@ -281,7 +280,7 @@ export default function BannersPage() {
             type="button"
             onClick={addBanner}
             disabled={banners.length >= MAX_BANNERS}
-            className="mt-4 rounded-xl border border-pink-200 bg-pink-50 px-4 py-2 text-xs font-semibold text-[#831843] transition hover:bg-pink-100 disabled:opacity-50"
+            className="admin-glass-pill mt-4 px-4 py-2 text-xs font-semibold text-[#831843] disabled:opacity-50"
           >
             + Add banner ({banners.length}/{MAX_BANNERS})
           </button>
@@ -316,7 +315,7 @@ function SectionHeader({ icon: Icon, title, subtitle }) {
 
 function FormFooter({ saving, message, error, label }) {
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-pink-50 pt-4">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/60 pt-4">
       <div className="min-w-0 text-xs">
         {error ? (
           <span className="text-rose-600">{error}</span>
@@ -328,7 +327,7 @@ function FormFooter({ saving, message, error, label }) {
       <button
         type="submit"
         disabled={saving}
-        className="rounded-xl bg-[#831843] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#6b1236] disabled:opacity-60"
+        className="admin-glass-button px-4 py-2.5 text-sm font-medium disabled:opacity-60"
       >
         {saving ? "Saving..." : label}
       </button>

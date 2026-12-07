@@ -384,7 +384,7 @@ export default function CartPage() {
                 Cart Summary
               </h2>
               <p className="mt-1 text-[11px] text-[#8b8679]">
-                Sirf tick kiye hue items checkout honge.
+                Only selected items will proceed to checkout.
               </p>
 
               <dl className="mt-5 space-y-3 text-sm">
@@ -432,7 +432,7 @@ export default function CartPage() {
               {/* Kuch bhi select nahi */}
               {selectedItems.length === 0 ? (
                 <p className="mt-4 rounded-sm bg-[#fdf2f0] px-3 py-2 text-xs text-[#b3453b]">
-                  Checkout ke liye kam az kam ek item select karein.
+                  Please select at least one item to proceed to checkout.
                 </p>
               ) : null}
 

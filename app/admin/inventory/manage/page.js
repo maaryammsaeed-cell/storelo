@@ -176,13 +176,13 @@ export default function ManageInventoryPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/admin/inventory"
-            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+            className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
           >
             View Inventory
           </Link>
           <Link
             href="/admin/products/manage"
-            className="rounded-xl bg-pink-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+            className="admin-glass-button px-4 py-2 text-sm font-medium"
           >
             + Add New Product
           </Link>
@@ -191,7 +191,7 @@ export default function ManageInventoryPage() {
 
       {/* Summary */}
       <div className="mb-5 flex flex-wrap gap-3 text-xs font-semibold">
-        <span className="rounded-full bg-white px-3 py-1.5 text-[#831843] ring-1 ring-pink-100">
+        <span className="admin-glass-pill rounded-full px-3 py-1.5 text-[#831843]">
           {items.length} items
         </span>
         <span className="rounded-full bg-amber-50 px-3 py-1.5 text-amber-700 ring-1 ring-amber-100">
@@ -218,13 +218,13 @@ export default function ManageInventoryPage() {
       )}
 
       {/* Toolbar */}
-      <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-pink-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="admin-glass-card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <input
           type="text"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search by item or category..."
-          className="w-full rounded-xl border border-pink-100 bg-[#fdf2f8]/40 px-4 py-2.5 text-sm outline-none transition focus:border-pink-300 focus:bg-white focus:ring-2 focus:ring-pink-100 sm:max-w-md"
+          className="admin-glass-input w-full px-4 py-2.5 text-sm outline-none sm:max-w-md"
         />
 
         <label className="flex items-center gap-2 text-sm font-medium text-[#831843]">
@@ -240,23 +240,23 @@ export default function ManageInventoryPage() {
 
       {/* Table */}
       {loading ? (
-        <div className="animate-pulse rounded-2xl border border-pink-100 bg-white p-6 shadow-sm">
-          <div className="h-5 w-40 rounded bg-pink-100" />
-          <div className="mt-4 h-10 rounded bg-pink-50" />
-          <div className="mt-3 h-10 rounded bg-pink-50" />
+        <div className="admin-glass-card animate-pulse p-6">
+          <div className="h-5 w-40 rounded bg-white/50" />
+          <div className="mt-4 h-10 rounded-xl bg-white/40" />
+          <div className="mt-3 h-10 rounded-xl bg-white/40" />
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="rounded-2xl border border-pink-100 bg-white p-12 text-center shadow-sm">
+        <div className="admin-glass-card p-12 text-center">
           <p className="text-lg font-medium text-[#831843]">No items found</p>
           <p className="mt-1 text-sm text-[#9d6b82]">
             Clear your search or use &quot;Add New Product&quot; to create a new item.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
+        <div className="admin-glass-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-pink-600 text-white">
+              <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#831843]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Item</th>
                   <th className="px-4 py-3 font-medium">Category</th>
@@ -277,7 +277,7 @@ export default function ManageInventoryPage() {
                   return (
                     <tr
                       key={item.id}
-                      className="border-b border-pink-100 odd:bg-pink-50/30 hover:bg-pink-50/70"
+                      className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
@@ -306,7 +306,7 @@ export default function ManageInventoryPage() {
                           <button
                             type="button"
                             onClick={() => bumpStock(item.id, -1)}
-                            className="h-7 w-7 rounded-lg border border-pink-200 text-sm font-bold text-[#831843] transition hover:bg-pink-50"
+                            className="admin-glass-pill h-7 w-7 rounded-lg text-sm font-bold text-[#831843]"
                           >
                             −
                           </button>
@@ -317,12 +317,12 @@ export default function ManageInventoryPage() {
                             onChange={(event) =>
                               changeDraft(item.id, event.target.value)
                             }
-                            className="w-16 rounded-lg border border-pink-100 px-2 py-1 text-center text-sm outline-none focus:border-pink-300"
+                            className="admin-glass-input w-16 rounded-lg px-2 py-1 text-center text-sm outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => bumpStock(item.id, 1)}
-                            className="h-7 w-7 rounded-lg border border-pink-200 text-sm font-bold text-[#831843] transition hover:bg-pink-50"
+                            className="admin-glass-pill h-7 w-7 rounded-lg text-sm font-bold text-[#831843]"
                           >
                             +
                           </button>
@@ -342,7 +342,7 @@ export default function ManageInventoryPage() {
                           type="button"
                           onClick={() => saveStock(item)}
                           disabled={savingId === item.id || !changed}
-                          className="rounded-lg bg-pink-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-pink-700 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="admin-glass-button rounded-lg px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           {savingId === item.id ? "Saving..." : "Save"}
                         </button>

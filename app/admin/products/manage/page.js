@@ -22,7 +22,7 @@ const EMPTY_FORM = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100";
+  "admin-glass-input w-full px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none";
 
 // Label and colour for the Status column in the table
 function getStatusBadge(status, stock, productAllowBackorder, storeAllowBackorder) {
@@ -379,26 +379,26 @@ export default function ManageProductsPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/admin/products"
-            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+            className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
           >
             View Products
           </Link>
           <Link
             href="/admin/products/bulk-import"
-            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+            className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
           >
             Bulk Import
           </Link>
           <Link
             href="/admin/products/bulk-export"
-            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+            className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
           >
             Bulk Export
           </Link>
           <button
             type="button"
             onClick={openAddForm}
-            className="rounded-xl bg-[#b37b95] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+            className="admin-glass-button px-4 py-2 text-sm font-medium"
           >
             + Add Product
           </button>
@@ -469,7 +469,7 @@ export default function ManageProductsPage() {
       {formOpen && (
         <form
           onSubmit={handleSubmit}
-          className="mb-6 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm"
+          className="admin-glass-card mb-6 p-6"
         >
           <h2 className="mb-4 font-playfair text-xl text-[#831843]">
             {editingId ? "Edit Product" : "New Product"}
@@ -561,7 +561,7 @@ export default function ManageProductsPage() {
                   </div>
                 ) : null}
 
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-pink-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-pink-700">
+                <label className="admin-glass-button inline-flex cursor-pointer items-center gap-2 px-4 py-2.5 text-xs font-semibold">
                   <svg
                     className="h-4 w-4"
                     fill="none"
@@ -622,10 +622,10 @@ export default function ManageProductsPage() {
                 Allow Backorder
               </label>
               <label
-                className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm ${
+                className={`admin-glass-input flex items-center gap-2 px-3.5 py-2.5 text-sm ${
                   storeAllowBackorder
-                    ? "border-pink-100 bg-white text-[#3f1d2e]"
-                    : "cursor-not-allowed border-pink-100/60 bg-stone-50 text-[#9d6b82]"
+                    ? "text-[#3f1d2e]"
+                    : "cursor-not-allowed text-[#9d6b82] opacity-70"
                 }`}
               >
                 <input
@@ -650,7 +650,7 @@ export default function ManageProductsPage() {
             </div>
 
             {/* Homepage New In section */}
-            <div className="sm:col-span-2 rounded-xl border border-pink-100 bg-pink-50/40 p-4">
+            <div className="admin-glass-input sm:col-span-2 p-4">
               <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#3f1d2e]">
                 <input
                   type="checkbox"
@@ -709,14 +709,14 @@ export default function ManageProductsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-pink-600 px-5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700 disabled:opacity-50"
+              className="admin-glass-button px-5 py-2 text-sm font-medium disabled:opacity-50"
             >
               {saving ? "Saving..." : editingId ? "Update Product" : "Save Product"}
             </button>
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-xl border border-pink-200 bg-white px-5 py-2 text-sm font-medium text-[#831843] transition hover:bg-pink-50"
+              className="admin-glass-pill px-5 py-2 text-sm font-medium text-[#831843]"
             >
               Cancel
             </button>
@@ -726,8 +726,8 @@ export default function ManageProductsPage() {
 
       {/* ── New In Section Products ── */}
       {newInProducts.length > 0 && (
-        <div className="mb-6 overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 px-4 py-3">
+        <div className="admin-glass-card mb-6 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/60 px-5 py-3.5">
             <div>
               <p className="text-sm font-semibold text-[#831843]">
                 Homepage New In Section ({newInProducts.length}/6)
@@ -736,27 +736,27 @@ export default function ManageProductsPage() {
                 These products are currently displayed in the New In slider on the homepage.
               </p>
             </div>
-            <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-medium text-pink-700">
+            <span className="admin-glass-pill rounded-full px-3 py-1 text-xs font-medium text-pink-700">
               Max 6
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-pink-50 text-[#831843]">
+              <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
                 <tr>
-                  <th className="px-4 py-2 font-medium">Product</th>
-                  <th className="px-4 py-2 font-medium">Price</th>
-                  <th className="px-4 py-2 font-medium">Stock</th>
-                  <th className="px-4 py-2 font-medium">New In Order</th>
-                  <th className="px-4 py-2 text-right font-medium">Actions</th>
+                  <th className="px-4 py-2.5 font-medium">Product</th>
+                  <th className="px-4 py-2.5 font-medium">Price</th>
+                  <th className="px-4 py-2.5 font-medium">Stock</th>
+                  <th className="px-4 py-2.5 font-medium">New In Order</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {newInProducts.map((p) => (
                   <tr
                     key={p.id}
-                    className="border-b border-pink-100 last:border-0 hover:bg-pink-50/40"
+                    className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
@@ -789,14 +789,14 @@ export default function ManageProductsPage() {
                         <button
                           type="button"
                           onClick={() => openEditForm(p)}
-                          className="rounded-lg border border-pink-200 px-3 py-1 text-xs font-medium text-[#831843] transition hover:bg-pink-50"
+                          className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-[#831843]"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => removeFromNewIn(p)}
-                          className="rounded-lg border border-rose-200 px-3 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
+                          className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-rose-600"
                         >
                           Remove from New In
                         </button>
@@ -812,21 +812,21 @@ export default function ManageProductsPage() {
 
       {/* List */}
       {loading ? (
-        <div className="animate-pulse rounded-2xl border border-pink-100 bg-white p-6 shadow-sm">
-          <div className="h-5 w-40 rounded bg-pink-100" />
-          <div className="mt-4 h-10 rounded bg-pink-50" />
-          <div className="mt-3 h-10 rounded bg-pink-50" />
+        <div className="admin-glass-card animate-pulse p-6">
+          <div className="h-5 w-40 rounded bg-white/50" />
+          <div className="mt-4 h-10 rounded-xl bg-white/40" />
+          <div className="mt-3 h-10 rounded-xl bg-white/40" />
         </div>
       ) : activeProducts.length === 0 ? (
-        <div className="rounded-2xl border border-pink-100 bg-white p-12 text-center shadow-sm">
+        <div className="admin-glass-card p-12 text-center">
           <p className="text-lg font-medium text-[#831843]">No products found</p>
           <p className="mt-1 text-sm text-[#9d6b82]">
             Click &quot;Add Product&quot; to create your first product.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-pink-100 px-4 py-3">
+        <div className="admin-glass-card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-white/60 px-5 py-3.5">
             <p className="text-sm font-semibold text-[#831843]">
               {activeProducts.length} products
             </p>
@@ -835,7 +835,7 @@ export default function ManageProductsPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-pink-600 text-white">
+              <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#831843]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Product</th>
                   <th className="px-4 py-3 font-medium">Category</th>
@@ -856,7 +856,7 @@ export default function ManageProductsPage() {
                   return (
                     <tr
                       key={product.id}
-                      className="border-b border-pink-100 odd:bg-pink-50/30 hover:bg-pink-50/70"
+                      className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
@@ -897,14 +897,14 @@ export default function ManageProductsPage() {
                           <button
                             type="button"
                             onClick={() => openEditForm(product)}
-                            className="rounded-lg border border-pink-200 px-3 py-1 text-xs font-medium text-[#831843] transition hover:bg-pink-50"
+                            className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-[#831843]"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => openDeleteModal(product)}
-                            className="rounded-lg border border-rose-200 px-3 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
+                            className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-rose-600"
                           >
                             Delete
                           </button>
@@ -921,8 +921,8 @@ export default function ManageProductsPage() {
 
       {/* Deleted Products (Restore) */}
       {deletedProducts.length > 0 && (
-        <div className="mt-6 overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
-          <div className="border-b border-pink-100 px-4 py-3">
+        <div className="admin-glass-card mt-6 overflow-hidden">
+          <div className="border-b border-white/60 px-5 py-3.5">
             <p className="text-sm font-semibold text-[#831843]">
               Deleted Products ({deletedProducts.length})
             </p>
@@ -933,7 +933,7 @@ export default function ManageProductsPage() {
               {deletedProducts.map((product) => (
                 <tr
                   key={product.id}
-                  className="border-b border-pink-100 last:border-b-0 hover:bg-pink-50/40 transition"
+                  className="border-b border-white/50 last:border-b-0 transition hover:bg-white/35"
                 >
                   <td className="px-4 py-3 font-medium text-[#831843]">
                     {product.title}
@@ -972,7 +972,7 @@ export default function ManageProductsPage() {
           />
 
           {/* Modal Container */}
-          <div className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 shadow-2xl transition-all border border-pink-100">
+          <div className="admin-glass-modal relative w-full max-w-md transform overflow-hidden p-6 transition-all">
             {/* Top Bar with Icon and Close Button */}
             <div className="flex items-start justify-between">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-8 ring-rose-50/50">
@@ -1069,7 +1069,7 @@ export default function ManageProductsPage() {
                 type="button"
                 onClick={closeDeleteModal}
                 disabled={deleting}
-                className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-medium text-[#7c4a5e] transition hover:bg-pink-50 disabled:opacity-50"
+                className="admin-glass-pill px-4 py-2.5 text-sm font-medium text-[#7c4a5e] disabled:opacity-50"
               >
                 Cancel
               </button>

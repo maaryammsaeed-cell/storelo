@@ -12,14 +12,26 @@ import { releaseExpiredReservations } from "@/lib/reserve";
 import NewHero from "@/components/NewHero";
 import NewInSection from "@/components/NewInSection";
 import SplitSection from "@/components/SplitSection";
+import { getStockState } from "@/lib/product";
 export const instant = false;
 
-async function getProducts() {
+async function getProducts({ lowStockLimit, allowBackorder } = {}) {
   try {
-    // Hero section wale products neeche products grid me na dikhein
-    const products = (await listProducts()).filter(
-      (product) => product.showInHero !== true
-    );
+    const products = (await listProducts()).filter((product) => {
+      // Exclusive products grid mein na aayein
+      if (product.showInHero === true) return false;
+
+      const state = getStockState(product, {
+        lowStockLimit,
+        allowBackorder,
+      }).state;
+
+      return (
+        state === "available" ||
+        state === "low_stock" ||
+        state === "preorder"
+      );
+    });
     return { products, error: "" };
   } catch (error) {
     console.error("Products read error:", error.message);
@@ -35,7 +47,10 @@ async function ProductsFromDatabase({
   lowStockLimit,
   allowBackorder,
 }) {
-  const { products, error } = await getProducts();
+  const { products, error } = await getProducts({
+    lowStockLimit,
+    allowBackorder,
+  });
 
   if (error) {
     return (
@@ -88,7 +103,11 @@ export default async function Home() {
           <NewHero banners={settings.banners} />
         </section>
 
-        <NewInSection limit={6} />
+        <NewInSection
+          limit={6}
+          lowStockLimit={settings.lowStockLimit}
+          allowBackorder={settings.allowBackorder}
+        />
         <ExclusiveSale />
 
         {(settings.splits || [])

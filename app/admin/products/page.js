@@ -179,20 +179,20 @@ export default function ProductsPage() {
               fetchProducts();
             }}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-xl border border-pink-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50 disabled:opacity-50"
+            className="admin-glass-pill flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#831843] disabled:opacity-50"
             title="Refresh inventory from API"
           >
             <RefreshIcon className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
 
-          <span className="rounded-xl border border-pink-100 bg-white px-4 py-2 text-xs font-semibold text-[#831843] shadow-sm">
+          <span className="admin-glass-pill px-4 py-2 text-xs font-semibold text-[#831843]">
             {filteredProducts.length} Items Found
           </span>
 
           <Link
             href="/admin/products/manage"
-            className="flex items-center gap-2 rounded-xl bg-pink-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+            className="admin-glass-button flex items-center gap-2 px-4 py-2 text-sm font-medium"
           >
             <PlusIcon className="h-4 w-4" />
             Manage Products
@@ -206,7 +206,7 @@ export default function ProductsPage() {
           <div className="flex items-center gap-2">
             <span className="flex h-2 w-2 rounded-full bg-red-500" />
             <span>
-              Products load nahi ho sake. Database connection check karo.
+              Products could not be loaded. Please check your database connection.
             </span>
           </div>
           <button
@@ -226,7 +226,7 @@ export default function ProductsPage() {
           return (
             <article
               key={stat.title}
-              className={`rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-md ${stat.bgClass}`}
+              className="admin-glass-card p-5 transition duration-300 hover:-translate-y-0.5"
             >
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#7c4a5e]">
@@ -254,7 +254,7 @@ export default function ProductsPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-pink-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="admin-glass-card mb-6 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
         {/* Search */}
         <div className="relative flex-1">
           <SearchIcon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9d6b82]" />
@@ -266,7 +266,7 @@ export default function ProductsPage() {
               setSearchQuery(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full rounded-xl border border-pink-100 bg-[#fdf2f8]/40 py-2.5 pl-10 pr-4 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:bg-white focus:ring-2 focus:ring-pink-100"
+            className="admin-glass-input w-full py-2.5 pl-10 pr-4 text-sm text-[#3f1d2e] outline-none"
           />
         </div>
 
@@ -278,7 +278,7 @@ export default function ProductsPage() {
               setSelectedCategory(e.target.value);
               setCurrentPage(1);
             }}
-            className="rounded-xl border border-pink-100 bg-white px-3 py-2.5 text-sm font-medium capitalize text-[#831843] outline-none transition focus:border-pink-300"
+            className="admin-glass-input px-3 py-2.5 text-sm font-medium capitalize text-[#831843] outline-none"
           >
             {categories.map((cat) => (
               <option key={cat} value={cat}>
@@ -288,13 +288,13 @@ export default function ProductsPage() {
           </select>
 
           {/* View Toggle */}
-          <div className="flex rounded-xl border border-pink-100 bg-[#fdf2f8]/50 p-1">
+          <div className="admin-glass-input flex p-1">
             <button
               type="button"
               onClick={() => setViewMode("grid")}
               className={`rounded-lg p-1.5 transition ${
                 viewMode === "grid"
-                  ? "bg-white text-pink-700 shadow-sm"
+                  ? "bg-white/80 text-pink-700 shadow-sm"
                   : "text-[#9d6b82] hover:text-[#831843]"
               }`}
               title="Grid View"
@@ -306,7 +306,7 @@ export default function ProductsPage() {
               onClick={() => setViewMode("table")}
               className={`rounded-lg p-1.5 transition ${
                 viewMode === "table"
-                  ? "bg-white text-pink-700 shadow-sm"
+                  ? "bg-white/80 text-pink-700 shadow-sm"
                   : "text-[#9d6b82] hover:text-[#831843]"
               }`}
               title="Table View"
@@ -324,18 +324,18 @@ export default function ProductsPage() {
           {[...Array(8)].map((_, i) => (
             <div
               key={i}
-              className="animate-pulse rounded-2xl border border-pink-100 bg-white p-4 shadow-sm"
+              className="admin-glass-card animate-pulse p-4"
             >
-              <div className="aspect-square w-full rounded-xl bg-pink-100/50" />
-              <div className="mt-4 h-4 w-2/3 rounded bg-pink-100/60" />
-              <div className="mt-2 h-3 w-1/3 rounded bg-pink-100/40" />
-              <div className="mt-4 h-4 w-1/2 rounded bg-pink-100/60" />
+              <div className="aspect-square w-full rounded-xl bg-white/40" />
+              <div className="mt-4 h-4 w-2/3 rounded bg-white/50" />
+              <div className="mt-2 h-3 w-1/3 rounded bg-white/35" />
+              <div className="mt-4 h-4 w-1/2 rounded bg-white/50" />
             </div>
           ))}
         </div>
       ) : filteredProducts.length === 0 ? (
         /* Empty State */
-        <div className="rounded-2xl border border-pink-100 bg-white p-12 text-center shadow-sm">
+        <div className="admin-glass-card p-12 text-center">
           <p className="text-lg font-medium text-[#831843]">No products match your search</p>
           <p className="mt-1 text-sm text-[#9d6b82]">
             Try clearing your search query or selecting another category.
@@ -347,7 +347,7 @@ export default function ProductsPage() {
               setSelectedCategory("all");
               setCurrentPage(1);
             }}
-            className="mt-4 rounded-xl bg-pink-50 px-4 py-2 text-sm font-medium text-pink-700 transition hover:bg-pink-100"
+            className="admin-glass-button mt-4 px-4 py-2 text-sm font-medium"
           >
             Clear Filters
           </button>
@@ -360,7 +360,7 @@ export default function ProductsPage() {
             return (
             <article
               key={product.id}
-              className="flex flex-col justify-between rounded-2xl border border-pink-100 bg-white p-4 shadow-sm transition hover:shadow-md"
+              className="admin-glass-card flex flex-col justify-between p-4 transition duration-300 hover:-translate-y-0.5"
             >
               <div>
                 {/* Product Photo */}
@@ -421,10 +421,10 @@ export default function ProductsPage() {
         </div>
       ) : (
         /* Table View */
-        <div className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
+        <div className="admin-glass-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-pink-600 text-white">
+              <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#831843]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Item</th>
                   <th className="px-4 py-3 font-medium">Category</th>
@@ -439,7 +439,7 @@ export default function ProductsPage() {
                   return (
                   <tr
                     key={product.id}
-                    className="border-b border-pink-100 odd:bg-pink-50/30 hover:bg-pink-50/70"
+                    className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
                   >
                     <td className="flex items-center gap-3 px-4 py-3">
                       <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-pink-100 bg-white p-1">
@@ -501,7 +501,7 @@ export default function ProductsPage() {
 
       {/* Pagination Controls */}
       {filteredProducts.length > itemsPerPage && (
-        <div className="mt-8 flex items-center justify-between border-t border-pink-100 pt-4 text-sm text-[#9d6b82]">
+        <div className="mt-8 flex items-center justify-between border-t border-white/60 pt-4 text-sm text-[#9d6b82]">
           <p>
             Showing {startIndex + 1} to{" "}
             {Math.min(startIndex + itemsPerPage, filteredProducts.length)} of{" "}
@@ -513,7 +513,7 @@ export default function ProductsPage() {
               type="button"
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-              className="rounded-xl border border-pink-200 bg-white px-3 py-1.5 font-medium text-[#831843] transition hover:bg-pink-50 disabled:opacity-40"
+              className="admin-glass-pill px-3 py-1.5 font-medium text-[#831843] disabled:opacity-40"
             >
               Previous
             </button>
@@ -524,7 +524,7 @@ export default function ProductsPage() {
               type="button"
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-              className="rounded-xl border border-pink-200 bg-white px-3 py-1.5 font-medium text-[#831843] transition hover:bg-pink-50 disabled:opacity-40"
+              className="admin-glass-pill px-3 py-1.5 font-medium text-[#831843] disabled:opacity-40"
             >
               Next
             </button>

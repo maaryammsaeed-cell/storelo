@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { verifyToken } from "@/lib/auth";
 import { createDeliveryman, listDeliverymen } from "@/lib/repo/deliverymen";
+import { isValidEmail } from "@/lib/email";
 
 const IDENTITY_TYPES = ["Passport", "CNIC", "Driving License"];
 const STATUSES = ["Active", "Inactive"];
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function getAdmin() {
   const cookieStore = await cookies();
@@ -45,7 +45,7 @@ export async function POST(request) {
   if (!firstName) {
     return NextResponse.json({ error: "First name is required." }, { status: 400 });
   }
-  if (!EMAIL_PATTERN.test(email)) {
+  if (!isValidEmail(email)) {
     return NextResponse.json(
       { error: "A valid email address is required." },
       { status: 400 }

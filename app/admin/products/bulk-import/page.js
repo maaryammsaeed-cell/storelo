@@ -189,19 +189,19 @@ export default function ProductBulkImportPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/admin/products/manage"
-            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+            className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
           >
             Manage Products
           </Link>
           <Link
             href="/admin/products"
-            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+            className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
           >
             View Products
           </Link>
           <Link
             href="/admin/products/bulk-export"
-            className="rounded-xl bg-pink-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+            className="admin-glass-button px-4 py-2 text-sm font-medium"
           >
             Go to Bulk Export
           </Link>
@@ -211,7 +211,7 @@ export default function ProductBulkImportPage() {
       {/* Steps */}
       <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
         {STEPS.map((item) => (
-          <div key={item.step} className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+          <div key={item.step} className="admin-glass-card p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-pink-500">
               {item.step}
             </p>
@@ -222,7 +222,7 @@ export default function ProductBulkImportPage() {
       </div>
 
       {/* Instructions + download */}
-      <div className="mb-6 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+      <div className="admin-glass-card mb-6 p-5">
         <h2 className="font-playfair text-xl text-[#831843]">Instructions</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-[#5b2b3d]">
           <li>
@@ -272,7 +272,7 @@ export default function ProductBulkImportPage() {
           <a
             href="/api/admin/products/bulk-import"
             download
-            className="rounded-xl bg-pink-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+            className="admin-glass-button px-4 py-2 text-sm font-medium"
           >
             Download CSV Template
           </a>
@@ -288,7 +288,7 @@ export default function ProductBulkImportPage() {
           </Link>
         </div>
 
-        <details className="mt-4 rounded-xl border border-pink-100 bg-pink-50/40 p-4">
+        <details className="admin-glass-input mt-4 p-4">
           <summary className="cursor-pointer text-sm font-semibold text-[#831843]">
             View template columns
           </summary>
@@ -320,7 +320,7 @@ export default function ProductBulkImportPage() {
       </div>
 
       {/* Upload */}
-      <div className="mb-6 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+      <div className="admin-glass-card mb-6 p-5">
         <h2 className="mb-3 font-playfair text-xl text-[#831843]">Upload CSV file</h2>
 
         <div
@@ -333,8 +333,8 @@ export default function ProductBulkImportPage() {
           onClick={() => fileInputRef.current?.click()}
           className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-8 text-center transition ${
             dragging
-              ? "border-pink-400 bg-pink-50"
-              : "border-pink-200 bg-pink-50/30 hover:border-pink-300"
+              ? "border-pink-400 bg-white/60"
+              : "border-white/80 bg-white/35 hover:border-pink-300"
           }`}
         >
           <p className="text-sm font-semibold text-[#831843]">
@@ -357,7 +357,7 @@ export default function ProductBulkImportPage() {
           </p>
         )}
 
-        <div className="mt-4 rounded-xl border border-pink-100 bg-pink-50/30 p-4">
+        <div className="admin-glass-input mt-4 p-4">
           <label
             htmlFor="duplicate-mode"
             className="block text-xs font-semibold text-[#7c4a5e]"
@@ -368,7 +368,7 @@ export default function ProductBulkImportPage() {
             id="duplicate-mode"
             value={mode}
             onChange={changeMode}
-            className="mt-2 w-full max-w-md rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100"
+            className="admin-glass-input mt-2 w-full max-w-md px-3 py-2 text-sm text-[#3f1d2e] outline-none"
           >
             <option value="upsert">Update the existing product</option>
             <option value="skip">Skip and keep the existing product</option>
@@ -384,7 +384,7 @@ export default function ProductBulkImportPage() {
             type="button"
             onClick={validateFile}
             disabled={!csvText || validating || importing}
-            className="rounded-xl bg-pink-600 px-5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700 disabled:opacity-50"
+            className="admin-glass-button px-5 py-2 text-sm font-medium disabled:opacity-50"
           >
             {validating ? "Validating..." : "Validate File"}
           </button>
@@ -407,7 +407,7 @@ export default function ProductBulkImportPage() {
               type="button"
               onClick={startOver}
               disabled={validating || importing}
-              className="rounded-xl border border-pink-200 bg-white px-5 py-2 text-sm font-medium text-[#831843] transition hover:bg-pink-50 disabled:opacity-50"
+              className="admin-glass-pill px-5 py-2 text-sm font-medium text-[#831843] disabled:opacity-50"
             >
               Clear
             </button>
@@ -500,8 +500,8 @@ export default function ProductBulkImportPage() {
 
       {/* Validation preview */}
       {preview && (
-        <div className="rounded-2xl border border-pink-100 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 px-4 py-3">
+        <div className="admin-glass-card overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/60 px-5 py-3.5">
             <div>
               <p className="text-sm font-semibold text-[#831843]">Validation Preview</p>
               <p className="text-xs text-[#9d6b82]">
@@ -541,7 +541,7 @@ export default function ProductBulkImportPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-pink-50 text-[#831843]">
+              <thead className="border-b border-white/60 bg-white/40 text-[#831843]">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">Row</th>
                   <th className="px-4 py-2.5 font-medium">Title</th>
@@ -621,7 +621,7 @@ export default function ProductBulkImportPage() {
 
 function SummaryCard({ label, value, className }) {
   return (
-    <div className="rounded-2xl border border-pink-100 bg-white p-4 shadow-sm">
+    <div className="admin-glass-card p-4">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9d6b82]">
         {label}
       </p>

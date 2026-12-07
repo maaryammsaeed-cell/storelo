@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCart } from "@/lib/useCart";
 import { useCurrency } from "@/lib/useCurrency";
 import { formatPrice } from "@/lib/format";
+import { isValidEmail } from "@/lib/email";
 import { useEffect, useRef, useState } from "react";
 
 export default function CheckoutPage() {
@@ -105,7 +106,7 @@ export default function CheckoutPage() {
         return "";
       case "email":
         if (!text) return "Email is required.";
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return "Please enter a valid email.";
+        if (!isValidEmail(text)) return "Please enter a valid email.";
         return "";
       case "phone":
         if (!text) return "Phone number is required.";

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -20,6 +21,10 @@ function saveReadIds(ids) {
   } catch {
     // localStorage band ho to ignore
   }
+
+  // Sidebar/navbar ke badge ko refresh karne ke liye
+  // (sirf click par call hota hai, is liye window yahan safe hai)
+  window.dispatchEvent(new Event("storelo:badges-refresh"));
 }
 
 function getEmojiIcon(type) {
@@ -77,6 +82,17 @@ export default function NotificationsPage() {
     };
   }, [refreshKey]);
 
+  // Har 25 second mein khud refresh (sirf jab tab visible ho)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        setRefreshKey((value) => value + 1);
+      }
+    }, 25000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   const unreadCount = notifications.filter((item) => !item.read).length;
 
   function refresh() {
@@ -119,9 +135,9 @@ export default function NotificationsPage() {
   return (
     <div className="mx-auto max-w-6xl p-6 font-sans md:p-10">
       {/* Header */}
-      <div className="mb-8 flex flex-col justify-between gap-6 rounded-2xl border border-pink-100 bg-white/60 p-6 shadow-sm backdrop-blur-sm md:flex-row md:items-center">
+      <div className="admin-glass-card mb-8 flex flex-col justify-between gap-6 p-6 md:flex-row md:items-center">
         <div>
-          <span className="rounded-full border border-pink-200 bg-pink-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-pink-600">
+          <span className="admin-glass-pill rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider text-pink-600">
             Store Activity & Center
           </span>
 
@@ -135,7 +151,7 @@ export default function NotificationsPage() {
           </h1>
 
           <p className="mt-1 max-w-xl text-sm text-pink-900/70">
-            Live store activity — new orders, customers, and low stock alerts.
+            Live store activity — new orders, customers, and low stock alerts for last 30 days
           </p>
         </div>
 
@@ -144,7 +160,7 @@ export default function NotificationsPage() {
             type="button"
             onClick={refresh}
             disabled={loading}
-            className="flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-xs font-semibold text-pink-700 transition hover:bg-pink-50 disabled:opacity-50"
+            className="admin-glass-pill flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-pink-700 disabled:opacity-50"
           >
             <span className={loading ? "inline-block animate-spin" : ""}>↻</span>
             Refresh
@@ -154,7 +170,7 @@ export default function NotificationsPage() {
             <button
               type="button"
               onClick={markAllAsRead}
-              className="flex items-center gap-2 rounded-xl bg-pink-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-pink-700"
+              className="admin-glass-button flex items-center gap-2 px-4 py-2.5 text-xs font-semibold"
             >
               ✓ Mark All as Read
             </button>
@@ -188,10 +204,10 @@ export default function NotificationsPage() {
             key={tab.id}
             type="button"
             onClick={() => setFilter(tab.id)}
-            className={`flex items-center gap-2 whitespace-nowrap rounded-xl border px-4 py-2 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-semibold transition-all ${
               filter === tab.id
-                ? "border-pink-950 bg-pink-950 text-white shadow-sm"
-                : "border-pink-100 bg-white/80 text-pink-950/80 hover:bg-pink-50"
+                ? "admin-glass-button"
+                : "admin-glass-pill text-pink-950/80"
             }`}
           >
             {tab.label}
@@ -214,23 +230,23 @@ export default function NotificationsPage() {
           {[...Array(4)].map((_, index) => (
             <div
               key={index}
-              className="h-24 animate-pulse rounded-2xl border border-pink-100 bg-white"
+              className="admin-glass-card h-24 animate-pulse"
             />
           ))}
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-10 text-center">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-10 text-center backdrop-blur">
           <p className="text-sm font-semibold text-rose-700">{error}</p>
           <button
             type="button"
             onClick={refresh}
-            className="mt-4 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-rose-700 shadow-sm transition hover:bg-rose-100"
+            className="admin-glass-pill mt-4 px-4 py-2 text-xs font-semibold text-rose-700"
           >
             Try again
           </button>
         </div>
       ) : filteredNotifications.length === 0 ? (
-        <div className="rounded-2xl border border-pink-100 bg-white/50 p-16 text-center shadow-sm">
+        <div className="admin-glass-card p-16 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-pink-100 text-2xl text-pink-600 shadow-inner">
             ✨
           </div>
@@ -246,10 +262,8 @@ export default function NotificationsPage() {
           {filteredNotifications.map((notif) => (
             <div
               key={notif.id}
-              className={`flex flex-col justify-between gap-4 rounded-2xl border p-4.5 transition-all sm:flex-row sm:items-center ${
-                notif.read
-                  ? "border-pink-100/60 bg-amber-50/20 opacity-85 hover:opacity-100"
-                  : "border-pink-200 bg-white shadow-md shadow-pink-950/5"
+              className={`admin-glass-card flex flex-col justify-between gap-4 p-4.5 transition-all sm:flex-row sm:items-center ${
+                notif.read ? "opacity-75 hover:opacity-100" : ""
               }`}
             >
               <div className="flex items-start gap-4">
@@ -294,7 +308,7 @@ export default function NotificationsPage() {
                 <button
                   type="button"
                   onClick={() => markAsRead(notif.id)}
-                  className="self-end whitespace-nowrap rounded-xl border border-pink-200 bg-pink-50 px-3.5 py-2 text-xs font-semibold text-pink-700 transition-all hover:bg-pink-600 hover:text-white sm:self-center"
+                  className="admin-glass-pill self-end whitespace-nowrap px-3.5 py-2 text-xs font-semibold text-pink-700 sm:self-center"
                 >
                   Mark as Read
                 </button>

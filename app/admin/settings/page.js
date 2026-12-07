@@ -1,14 +1,39 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isValidEmail } from "@/lib/email";
 
 const CURRENCIES = ["USD", "PKR", "EUR", "GBP", "AED"];
 
-const cardClass =
-  "rounded-2xl border border-pink-100 bg-white p-5 shadow-sm sm:p-6";
+const cardClass = "admin-glass-card p-5 sm:p-6";
 
 const inputClass =
-  "w-full rounded-xl border border-pink-100 bg-[#fdf2f8]/40 px-3 py-2.5 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:bg-white focus:ring-2 focus:ring-pink-100 disabled:opacity-60";
+  "admin-glass-input w-full px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none disabled:opacity-60";
+
+const NETWORK_ERROR =
+  "A network error occurred. Please check your connection and try again.";
+
+// Uploads one image and returns { url, error }.
+async function uploadImage(file) {
+  const body = new FormData();
+  body.append("file", file);
+
+  try {
+    const response = await fetch("/api/admin/upload", { method: "POST", body });
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      return {
+        url: null,
+        error: data.error || "Image upload failed. Please try again.",
+      };
+    }
+
+    return { url: data.url, error: "" };
+  } catch {
+    return { url: null, error: NETWORK_ERROR };
+  }
+}
 
 export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
@@ -28,7 +53,7 @@ export default function SettingsPage() {
     emailNotifications: true,
     orderNotifications: true,
   });
- 
+
   // Homepage split section (images + text)
   const [split, setSplit] = useState({
     heading: "",
@@ -41,25 +66,15 @@ export default function SettingsPage() {
   const [savingSplit, setSavingSplit] = useState(false);
   const [splitMessage, setSplitMessage] = useState("");
   const [splitError, setSplitError] = useState("");
-  // Hero aur footer ke text (landing page par dikhte hain)
-  const [content, setContent] = useState({
-    hero: {
-      before: "",
-      accent: "",
-      after: "",
-      text: "",
-      buttonLabel: "",
-      buttonHref: "",
-    },
-    footer: {
-      heading: "",
-      text: "",
-      buttonLabel: "",
-      buttonHref: "",
-    },
-  });
 
   const [profile, setProfile] = useState({ name: "", email: "" });
+  const [initialEmail, setInitialEmail] = useState("");
+  const [confirmEmail, setConfirmEmail] = useState("");
+  const [passwordForm, setPasswordForm] = useState({
+    current: "",
+    next: "",
+    confirm: "",
+  });
 
   const [savingStore, setSavingStore] = useState(false);
   const [storeMessage, setStoreMessage] = useState("");
@@ -72,10 +87,6 @@ export default function SettingsPage() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMessage, setProfileMessage] = useState("");
   const [profileError, setProfileError] = useState("");
-
-  const [savingContent, setSavingContent] = useState(false);
-  const [contentMessage, setContentMessage] = useState("");
-  const [contentError, setContentError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -112,28 +123,8 @@ export default function SettingsPage() {
           name: data.admin?.name || "",
           email: data.admin?.email || "",
         });
-
-        const hero = settings.hero || {};
-        const footer = settings.footer || {};
-
-        setContent({
-          hero: {
-            before: hero.before || "",
-            accent: hero.accent || "",
-            after: hero.after || "",
-            text: hero.text || "",
-            buttonLabel: hero.buttonLabel || "",
-            buttonHref: hero.buttonHref || "",
-          },
-          
-          footer: {
-            heading: footer.heading || "",
-            text: footer.text || "",
-            buttonLabel: footer.buttonLabel || "",
-            buttonHref: footer.buttonHref || "",
-          },
-        });
-      
+        setInitialEmail(data.admin?.email || "");
+        setConfirmEmail(data.admin?.email || "");
 
         const firstSplit = Array.isArray(settings.splits)
           ? settings.splits[0]
@@ -182,32 +173,35 @@ export default function SettingsPage() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        setError(data.error || "The changes were not saved");
+        setError(data.error || "Your changes could not be saved. Please try again.");
         return false;
       }
 
-      setMessage("Saved successfully.");
+      setMessage("Changes saved successfully.");
       return true;
     } catch {
-      setError("Network error. Please try again.");
+      setError(NETWORK_ERROR);
       return false;
     } finally {
       setSaving(false);
     }
   }
 
+  // ── Store details ──
   async function handleStoreSubmit(event) {
     event.preventDefault();
+    setStoreMessage("");
+    setStoreError("");
 
     const lowStockLimit = Number(store.lowStockLimit);
 
     if (!store.storeName.trim()) {
-      setStoreError("Enter your store name.");
+      setStoreError("Please enter your store name.");
       return;
     }
 
     if (!Number.isInteger(lowStockLimit) || lowStockLimit < 0) {
-      setStoreError("Low stock limit must be a whole number (0 or greater).");
+      setStoreError("Low stock limit must be a whole number of 0 or greater.");
       return;
     }
 
@@ -218,65 +212,124 @@ export default function SettingsPage() {
       setStoreError
     );
   }
+
   async function handleLogoUpload(event) {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const body = new FormData();
-    body.append("file", file);
+    setStoreMessage("");
+    setStoreError("");
 
-    const response = await fetch("/api/admin/upload", { method: "POST", body });
-    const data = await response.json().catch(() => ({}));
+    const { url, error } = await uploadImage(file);
 
-    if (!response.ok) {
-      setStoreError(data.error || "Logo upload failed.");
+    if (error) {
+      setStoreError(error.replace("Image upload", "Logo upload"));
       return;
     }
 
-    // Uploaded file ka path state me daal do — Save par DB me chala jayega
-    setStore((current) => ({ ...current, logo: data.url }));
+    // The uploaded file path is kept in state and is stored in the
+    // database when "Save store details" is clicked.
+    setStore((current) => ({ ...current, logo: url }));
   }
 
+  // ── Notification preferences ──
   async function handlePrefsSubmit(event) {
     event.preventDefault();
 
-    await saveSettings(prefs, setSavingPrefs, setPrefsMessage, setPrefsError);
+    const saved = await saveSettings(
+      prefs,
+      setSavingPrefs,
+      setPrefsMessage,
+      setPrefsError
+    );
+
+    // Toggle save hote hi sidebar badges foran update karo
+    if (saved) {
+      window.dispatchEvent(new Event("storelo:badges-refresh"));
+    }
   }
 
+  // ── Admin profile ──
   async function handleProfileSubmit(event) {
     event.preventDefault();
+    setProfileMessage("");
+    setProfileError("");
 
     if (!profile.name.trim()) {
-      setProfileError("Enter your store name.");
+      setProfileError("Please enter your display name.");
       return;
     }
 
+    const email = profile.email.trim().toLowerCase();
+
+    if (!isValidEmail(email)) {
+      setProfileError("Please enter a valid email address.");
+      return;
+    }
+
+    const emailChanged = email !== initialEmail.toLowerCase();
+
+    // When the email is changed, the confirmation must match (catches typos).
+    if (emailChanged && confirmEmail.trim().toLowerCase() !== email) {
+      setProfileError("The email addresses do not match. Please re-enter them.");
+      return;
+    }
+
+    // The current password is required on every save.
+    if (!passwordForm.current) {
+      setProfileError("Please enter your current password to save changes.");
+      return;
+    }
+
+    const wantsPasswordChange = Boolean(
+      passwordForm.next || passwordForm.confirm
+    );
+
+    if (wantsPasswordChange) {
+      if (!passwordForm.next) {
+        setProfileError("Please enter a new password.");
+        return;
+      }
+      if (!passwordForm.confirm) {
+        setProfileError("Please confirm your new password.");
+        return;
+      }
+      if (passwordForm.next !== passwordForm.confirm) {
+        setProfileError("The new password and its confirmation do not match.");
+        return;
+      }
+    }
+
+    const payload = {
+      adminName: profile.name.trim(),
+      adminEmail: email,
+      adminCurrentPassword: passwordForm.current,
+    };
+
+    if (wantsPasswordChange) {
+      payload.adminNewPassword = passwordForm.next;
+      payload.adminConfirmPassword = passwordForm.confirm;
+    }
+
     const ok = await saveSettings(
-      { adminName: profile.name.trim() },
+      payload,
       setSavingProfile,
       setProfileMessage,
       setProfileError
     );
 
-    if (ok) {
-      setProfile((current) => ({ ...current, name: current.name.trim() }));
+    if (!ok) return;
+
+    // Changing the email or password requires signing in again.
+    if (emailChanged || wantsPasswordChange) {
+      window.location.href = "/login";
+      return;
     }
+
+    setProfile((current) => ({ ...current, name: current.name.trim() }));
+    setPasswordForm({ current: "", next: "", confirm: "" });
   }
 
-  async function handleContentSubmit(event) {
-    event.preventDefault();
-
-    await saveSettings(
-      { hero: content.hero, footer: content.footer },
-      setSavingContent,
-      setContentMessage,
-      setContentError
-    );
-  }
- 
-
-
-  
   // ── Split section ──
   function updateSplit(key, value) {
     setSplit((current) => ({ ...current, [key]: value }));
@@ -297,32 +350,31 @@ export default function SettingsPage() {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    setSplitMessage("");
     setSplitError("");
 
-    const body = new FormData();
-    body.append("file", file);
+    const { url, error } = await uploadImage(file);
 
-    const response = await fetch("/api/admin/upload", { method: "POST", body });
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      setSplitError(data.error || "Image upload failed.");
+    if (error) {
+      setSplitError(error);
       return;
     }
 
     setSplit((current) => ({
       ...current,
-      images: current.images.map((img, i) => (i === index ? data.url : img)),
+      images: current.images.map((img, i) => (i === index ? url : img)),
     }));
   }
 
   async function handleSplitSubmit(event) {
     event.preventDefault();
+    setSplitMessage("");
+    setSplitError("");
 
     const images = split.images.filter((img) => img && img.trim());
 
     if (images.length === 0 && !split.heading.trim()) {
-      setSplitError("Kam az kam ek image upload karein ya heading likhein.");
+      setSplitError("Please upload at least one image or enter a heading.");
       return;
     }
 
@@ -349,14 +401,6 @@ export default function SettingsPage() {
     }
   }
 
-  // Ek hi field badalne ke liye chhota helper
-  function updateContent(section, key, value) {
-    setContent((current) => ({
-      ...current,
-      [section]: { ...current[section], [key]: value },
-    }));
-  }
-
   const initial = (profile.name || "A").trim().charAt(0).toUpperCase();
 
   return (
@@ -369,7 +413,8 @@ export default function SettingsPage() {
           Settings
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-[#9d6b82]">
-          Manage your store settings, stay updated with important alerts, and keep your profile information up to date.
+          Manage your store settings, stay updated with important alerts, and
+          keep your profile information up to date.
         </p>
       </header>
 
@@ -381,16 +426,17 @@ export default function SettingsPage() {
 
       {loading ? (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="h-80 animate-pulse rounded-2xl border border-pink-100 bg-white" />
+          <div className="admin-glass-card h-80 animate-pulse" />
           <div className="space-y-5">
-            <div className="h-52 animate-pulse rounded-2xl border border-pink-100 bg-white" />
-            <div className="h-52 animate-pulse rounded-2xl border border-pink-100 bg-white" />
+            <div className="admin-glass-card h-52 animate-pulse" />
+            <div className="admin-glass-card h-52 animate-pulse" />
           </div>
         </div>
       ) : (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
           {/* ---------------- Left ---------------- */}
           <div className="space-y-5">
+            {/* Store details */}
             <form onSubmit={handleStoreSubmit} className={cardClass}>
               <SectionHeader
                 icon={StoreIcon}
@@ -428,6 +474,7 @@ export default function SettingsPage() {
                     className={inputClass}
                   />
                 </Field>
+
                 <Field label="Store logo">
                   <div className="flex items-center gap-4">
                     {store.logo ? (
@@ -485,27 +532,29 @@ export default function SettingsPage() {
                     placeholder="10"
                     className={inputClass}
                   />
-                </Field>            
-                <Field label="Allow backorders">                
-                <label className="flex items-center gap-2 text-sm text-[#3f1d2e]">                
-                   <input
-                  type="checkbox"
-                  checked={store.allowBackorder}
-                  onChange={(event) =>
-                    setStore((current) => ({
-                      ...current,
-                      allowBackorder: event.target.checked,
-                    }))
-                  }
-                  className="h-4 w-4 rounded border-pink-200"
-                />
-                  Allow orders when stock is 0
-                </label>                 
+                </Field>
+
+                {/* as="div" avoids nesting one <label> inside another */}
+                <Field label="Allow backorders" as="div">
+                  <label className="flex items-center gap-2 text-sm text-[#3f1d2e]">
+                    <input
+                      type="checkbox"
+                      checked={store.allowBackorder}
+                      onChange={(event) =>
+                        setStore((current) => ({
+                          ...current,
+                          allowBackorder: event.target.checked,
+                        }))
+                      }
+                      className="h-4 w-4 rounded border-pink-200"
+                    />
+                    Allow orders when stock is 0
+                  </label>
                   <p className="mt-1 text-[11px] text-[#9d6b82]">
-                    This applies only to products that have their own backorder checkbox enabled.
-                  </p>        
-                 </Field>
-                <Field label="Order prefix"></Field>
+                    This applies only to products that have their own backorder
+                    option enabled.
+                  </p>
+                </Field>
 
                 <Field label="Order prefix">
                   <input
@@ -532,174 +581,12 @@ export default function SettingsPage() {
               />
             </form>
 
-            {/* ---------- Hero + Footer text (landing page) ---------- */}
-            <form onSubmit={handleContentSubmit} className={cardClass}>
-              <SectionHeader
-                icon={PencilIcon}
-                title="Hero & footer text"
-                subtitle="The landing page heading, paragraph, and button will update on the site as soon as you save."
-              />
-
-              {/* Live preview */}
-              <div className="mt-4 rounded-xl border border-dashed border-pink-200 bg-[#fdf2f8]/40 p-3 text-center">
-                <p className="font-playfair text-lg text-[#1f2119]">
-                  {content.hero.before}{" "}
-                  <span className="italic text-[#b37b95]">{content.hero.accent}</span>{" "}
-                  {content.hero.after}
-                </p>
-                <p className="mt-1 text-[11px] text-[#9d6b82]">
-                  {content.hero.text}
-                </p>
-              </div>
-
-              <div className="mt-5 grid gap-4 sm:grid-cols-3">
-                <Field label="Hero — line 1">
-                  <input
-                    type="text"
-                    value={content.hero.before}
-                    onChange={(event) =>
-                      updateContent("hero", "before", event.target.value)
-                    }
-                    placeholder="Style That Speaks,"
-                    className={inputClass}
-                  />
-                </Field>
-
-                <Field label="Hero — highlighted word">
-                  <input
-                    type="text"
-                    value={content.hero.accent}
-                    onChange={(event) =>
-                      updateContent("hero", "accent", event.target.value)
-                    }
-                    placeholder="Elegance"
-                    className={inputClass}
-                  />
-                </Field>
-
-                <Field label="Hero — line 2">
-                  <input
-                    type="text"
-                    value={content.hero.after}
-                    onChange={(event) =>
-                      updateContent("hero", "after", event.target.value)
-                    }
-                    placeholder="That Lasts."
-                    className={inputClass}
-                  />
-                </Field>
-              </div>
-
-              <div className="mt-4 space-y-4">
-                <Field label="Hero — paragraph">
-                  <textarea
-                    rows={4}
-                    value={content.hero.text}
-                    onChange={(event) =>
-                      updateContent("hero", "text", event.target.value)
-                    }
-                    placeholder="Discover the perfect blend of fashion and elegance..."
-                    className={inputClass}
-                  />
-                </Field>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Hero — button label">
-                    <input
-                      type="text"
-                      value={content.hero.buttonLabel}
-                      onChange={(event) =>
-                        updateContent("hero", "buttonLabel", event.target.value)
-                      }
-                      placeholder="Shop Now"
-                      className={inputClass}
-                    />
-                  </Field>
-
-                  <Field label="Hero — button link">
-                    <input
-                      type="text"
-                      value={content.hero.buttonHref}
-                      onChange={(event) =>
-                        updateContent("hero", "buttonHref", event.target.value)
-                      }
-                      placeholder="#products"
-                      className={inputClass}
-                    />
-                  </Field>
-                </div>
-
-                <Field label="Footer — heading">
-                  <input
-                    type="text"
-                    value={content.footer.heading}
-                    onChange={(event) =>
-                      updateContent("footer", "heading", event.target.value)
-                    }
-                    placeholder="Shop with Confidence"
-                    className={inputClass}
-                  />
-                </Field>
-
-                <Field label="Footer — paragraph">
-                  <textarea
-                    rows={3}
-                    value={content.footer.text}
-                    onChange={(event) =>
-                      updateContent("footer", "text", event.target.value)
-                    }
-                    placeholder="Quality products, trusted service..."
-                    className={inputClass}
-                  />
-                </Field>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Footer — button label">
-                    <input
-                      type="text"
-                      value={content.footer.buttonLabel}
-                      onChange={(event) =>
-                        updateContent("footer", "buttonLabel", event.target.value)
-                      }
-                      placeholder="Start Shopping"
-                      className={inputClass}
-                    />
-                  </Field>
-
-                  <Field label="Footer — button link">
-                    <input
-                      type="text"
-                      value={content.footer.buttonHref}
-                      onChange={(event) =>
-                        updateContent("footer", "buttonHref", event.target.value)
-                      }
-                      placeholder="#products"
-                      className={inputClass}
-                    />
-                  </Field>
-                </div>
-              </div>
-
-              <p className="mt-4 rounded-xl bg-pink-50/60 px-3 py-2 text-[11px] leading-5 text-[#9d6b82]">
-                If you leave a field empty, the <strong>default text</strong> will be
-                restored, so the site will never appear empty.
-              </p>
-
-              <FormFooter
-                saving={savingContent}
-                message={contentMessage}
-                error={contentError}
-                label="Save hero & footer"
-              />
-            </form>
-          </div>
-
-            {/* ---------- Split section ---------- */}
+            {/* Split section */}
             <form onSubmit={handleSplitSubmit} className={cardClass}>
               <SectionHeader
                 icon={ImageIcon}
                 title="Split section"
-                subtitle="Left side images ek ke neeche ek, right side heading aur text. Homepage par products ke upar dikhega."
+                subtitle="Images are stacked vertically on the left, with the heading and text on the right. Displayed on the homepage above the products section."
               />
 
               <div className="mt-5 space-y-4">
@@ -753,7 +640,7 @@ export default function SettingsPage() {
 
                 <div>
                   <p className="mb-2 text-xs font-semibold text-[#7c4a5e]">
-                    Images (max 3)
+                    Images (maximum 3)
                   </p>
 
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -762,7 +649,7 @@ export default function SettingsPage() {
                         {img ? (
                           <img
                             src={img}
-                            alt=""
+                            alt={`Split section image ${index + 1}`}
                             className="h-28 w-full rounded-lg object-cover"
                           />
                         ) : (
@@ -795,7 +682,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={addSplitImage}
                     disabled={split.images.length >= 3}
-                    className="mt-3 rounded-xl border border-pink-200 bg-pink-50 px-4 py-2 text-xs font-semibold text-[#831843] transition hover:bg-pink-100 disabled:opacity-50"
+                    className="admin-glass-pill mt-3 px-4 py-2 text-xs font-semibold text-[#831843] disabled:opacity-50"
                   >
                     + Add image
                   </button>
@@ -810,7 +697,7 @@ export default function SettingsPage() {
                     }
                     className="h-4 w-4 accent-[#831843]"
                   />
-                  Active (homepage par dikhao)
+                  Active (Visible on homepage)
                 </label>
               </div>
 
@@ -821,6 +708,8 @@ export default function SettingsPage() {
                 label="Save split section"
               />
             </form>
+          </div>
+
           {/* ---------------- Right ---------------- */}
           <aside className="space-y-5">
             {/* Profile */}
@@ -859,10 +748,89 @@ export default function SettingsPage() {
                   <input
                     type="email"
                     value={profile.email}
-                    disabled
+                    onChange={(event) =>
+                      setProfile((current) => ({
+                        ...current,
+                        email: event.target.value,
+                      }))
+                    }
+                    placeholder="admin@storelo.com"
                     className={inputClass}
                   />
                 </Field>
+
+                <Field label="Confirm email">
+                  <input
+                    type="email"
+                    value={confirmEmail}
+                    onChange={(event) => setConfirmEmail(event.target.value)}
+                    placeholder="admin@storelo.com"
+                    className={inputClass}
+                  />
+                  <p className="mt-1 text-[11px] text-[#9d6b82]">
+                    When changing your email address, both fields must match
+                    exactly.
+                  </p>
+                </Field>
+
+                <div className="border-t border-pink-100 pt-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#9d6b82]">
+                    Change password
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#9d6b82]">
+                    Your current password is required to save any changes.
+                    Leave the new password fields blank if you do not wish to
+                    change your password.
+                  </p>
+
+                  <div className="mt-3 space-y-3">
+                    <Field label="Current password">
+                      <input
+                        type="password"
+                        value={passwordForm.current}
+                        onChange={(event) =>
+                          setPasswordForm((current) => ({
+                            ...current,
+                            current: event.target.value,
+                          }))
+                        }
+                        autoComplete="current-password"
+                        required
+                        className={inputClass}
+                      />
+                    </Field>
+
+                    <Field label="New password">
+                      <input
+                        type="password"
+                        value={passwordForm.next}
+                        onChange={(event) =>
+                          setPasswordForm((current) => ({
+                            ...current,
+                            next: event.target.value,
+                          }))
+                        }
+                        autoComplete="new-password"
+                        className={inputClass}
+                      />
+                    </Field>
+
+                    <Field label="Confirm new password">
+                      <input
+                        type="password"
+                        value={passwordForm.confirm}
+                        onChange={(event) =>
+                          setPasswordForm((current) => ({
+                            ...current,
+                            confirm: event.target.value,
+                          }))
+                        }
+                        autoComplete="new-password"
+                        className={inputClass}
+                      />
+                    </Field>
+                  </div>
+                </div>
               </div>
 
               <FormFooter
@@ -884,7 +852,7 @@ export default function SettingsPage() {
               <div className="mt-4 space-y-3">
                 <ToggleRow
                   title="Email notifications"
-                  hint="Naye orders ki email alerts"
+                  hint="Receive email alerts for new orders."
                   checked={prefs.emailNotifications}
                   onChange={(value) =>
                     setPrefs((current) => ({
@@ -896,7 +864,7 @@ export default function SettingsPage() {
 
                 <ToggleRow
                   title="Order alerts"
-                  hint="Receive notifications for every new order."
+                  hint="Receive a notification for every new order."
                   checked={prefs.orderNotifications}
                   onChange={(value) =>
                     setPrefs((current) => ({
@@ -916,7 +884,7 @@ export default function SettingsPage() {
             </form>
 
             {/* Summary */}
-            <div className="rounded-2xl border border-[#f0e2d0] bg-gradient-to-b from-[#fdf6ec] to-white p-5">
+            <div className="admin-glass-card p-5">
               <h2 className="text-sm font-bold uppercase tracking-wider text-[#831843]">
                 Quick summary
               </h2>
@@ -942,8 +910,9 @@ export default function SettingsPage() {
                 </div>
               </dl>
 
-              <p className="mt-4 rounded-xl bg-white/80 px-3 py-2 text-[11px] leading-5 text-[#9d6b82] ring-1 ring-[#f0e2d0]">
-                These settings are saved in the MongoDB <strong>settings</strong> collection.
+              <p className="mt-4 rounded-xl bg-white/50 px-3 py-2 text-[11px] leading-5 text-[#9d6b82] ring-1 ring-white/80">
+                These settings are saved in the MongoDB{" "}
+                <strong>settings</strong> collection.
               </p>
             </div>
           </aside>
@@ -955,14 +924,15 @@ export default function SettingsPage() {
 
 /* ---------------- Helpers ---------------- */
 
-function Field({ label, children }) {
+// Use as="div" when the children already contain a <label>.
+function Field({ label, children, as: Wrapper = "label" }) {
   return (
-    <label className="block">
+    <Wrapper className="block">
       <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#7c4a5e]">
         {label}
       </span>
       {children}
-    </label>
+    </Wrapper>
   );
 }
 
@@ -984,7 +954,7 @@ function SectionHeader({ icon: Icon, title, subtitle }) {
 
 function FormFooter({ saving, message, error, label }) {
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-pink-50 pt-4">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/60 pt-4">
       <div className="min-w-0 text-xs">
         {error ? (
           <span className="text-rose-600">{error}</span>
@@ -996,7 +966,7 @@ function FormFooter({ saving, message, error, label }) {
       <button
         type="submit"
         disabled={saving}
-        className="rounded-xl bg-[#831843] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#6b1236] disabled:opacity-60"
+        className="admin-glass-button px-4 py-2.5 text-sm font-medium disabled:opacity-60"
       >
         {saving ? "Saving..." : label}
       </button>
@@ -1006,7 +976,7 @@ function FormFooter({ saving, message, error, label }) {
 
 function ToggleRow({ title, hint, checked, onChange }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-pink-100 bg-white p-3">
+    <label className="admin-glass-input flex cursor-pointer items-center justify-between gap-3 p-3">
       <span>
         <span className="block text-sm font-medium text-[#5b2b3d]">
           {title}
@@ -1053,14 +1023,6 @@ function StoreIcon() {
   );
 }
 
-function PencilIcon() {
-  return (
-    <IconBase>
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-    </IconBase>
-  );
-}
 function ImageIcon() {
   return (
     <IconBase>
@@ -1070,6 +1032,7 @@ function ImageIcon() {
     </IconBase>
   );
 }
+
 function BellIcon() {
   return (
     <IconBase>

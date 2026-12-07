@@ -48,7 +48,7 @@ function deliverymanLabel(dm) {
 }
 
 const fieldClass =
-  "mt-1.5 w-full rounded-xl border border-pink-100 bg-white px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100 disabled:cursor-not-allowed disabled:bg-[#f7f4f6] disabled:text-[#a88a98]";
+  "admin-glass-input mt-1.5 w-full px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none disabled:cursor-not-allowed disabled:opacity-60";
 
 export default function CollectCashPage() {
   const currency = useCurrency();
@@ -313,7 +313,7 @@ export default function CollectCashPage() {
           type="button"
           onClick={refreshData}
           disabled={loading}
-          className="flex items-center gap-1.5 rounded-xl border border-pink-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50 disabled:opacity-50"
+          className="admin-glass-pill flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#831843] disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -323,7 +323,7 @@ export default function CollectCashPage() {
       {/* Top Form Card */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-pink-100 bg-white p-6 shadow-sm"
+        className="admin-glass-card p-6"
       >
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {/* Collect From */}
@@ -487,14 +487,14 @@ export default function CollectCashPage() {
           <button
             type="button"
             onClick={handleReset}
-            className="rounded-xl border border-pink-200 bg-white px-6 py-2.5 text-sm font-semibold text-[#831843] transition hover:bg-pink-50"
+            className="admin-glass-pill px-6 py-2.5 text-sm font-semibold text-[#831843]"
           >
             Reset
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-xl bg-pink-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-pink-700 disabled:opacity-60"
+            className="admin-glass-button px-6 py-2.5 text-sm font-semibold disabled:opacity-60"
           >
             {submitting ? "Collecting..." : "Collect Cash"}
           </button>
@@ -502,8 +502,8 @@ export default function CollectCashPage() {
       </form>
 
       {/* Bottom Transaction History Card */}
-      <div className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-pink-100 px-6 py-4">
+      <div className="admin-glass-card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/60 px-6 py-4">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="font-playfair text-xl font-semibold text-[#831843]">
               Transaction History
@@ -521,7 +521,7 @@ export default function CollectCashPage() {
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               aria-label="Filter by collection type"
-              className="rounded-xl border border-pink-100 bg-white px-3 py-2 text-xs font-semibold text-[#831843] outline-none focus:border-pink-300"
+              className="admin-glass-input px-3 py-2 text-xs font-semibold text-[#831843] outline-none"
             >
               <option value="all">All Types</option>
               <option value="Deliveryman">Deliveryman</option>
@@ -534,7 +534,7 @@ export default function CollectCashPage() {
                 placeholder="Ex: Reference"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-48 rounded-xl border border-pink-100 bg-[#fdf2f8]/40 py-2 pl-3 pr-9 text-xs text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:bg-white sm:w-56"
+                className="admin-glass-input w-48 py-2 pl-3 pr-9 text-xs text-[#3f1d2e] outline-none sm:w-56"
               />
               <Search className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9d6b82]" />
             </div>
@@ -543,7 +543,7 @@ export default function CollectCashPage() {
               type="button"
               onClick={handleExportCsv}
               disabled={!filtered.length}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-pink-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#831843] transition hover:bg-pink-50 disabled:opacity-50"
+              className="admin-glass-pill inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#831843] disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" />
               Export
@@ -579,7 +579,7 @@ export default function CollectCashPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-pink-100 bg-[#fdf2f8]/70 text-xs uppercase tracking-wider text-[#7c4a5e]">
+              <thead className="border-b border-white/60 bg-white/40 text-xs uppercase tracking-wider text-[#7c4a5e]">
                 <tr>
                   <th className="px-5 py-3.5 font-semibold">SL</th>
                   <th className="px-5 py-3.5 font-semibold">Collect From</th>
@@ -590,9 +590,9 @@ export default function CollectCashPage() {
                   <th className="px-5 py-3.5 text-right font-semibold">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pink-50">
+              <tbody className="divide-y divide-white/50">
                 {filtered.map((item, idx) => (
-                  <tr key={item.id} className="transition hover:bg-pink-50/30">
+                  <tr key={item.id} className="transition hover:bg-white/35">
                     <td className="px-5 py-3.5 text-xs text-[#9d6b82]">
                       {idx + 1}
                     </td>
@@ -630,7 +630,7 @@ export default function CollectCashPage() {
                           type="button"
                           onClick={() => setSelectedTx(item)}
                           aria-label="View transaction details"
-                          className="rounded-lg border border-pink-200 p-1.5 text-[#831843] transition hover:bg-pink-50"
+                          className="admin-glass-pill rounded-lg p-1.5 text-[#831843]"
                         >
                           <Eye className="h-4 w-4" />
                         </button>
@@ -639,7 +639,7 @@ export default function CollectCashPage() {
                           onClick={() => handleDelete(item.id)}
                           disabled={deletingId === item.id}
                           aria-label="Delete transaction"
-                          className="rounded-lg border border-red-100 p-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                          className="admin-glass-pill rounded-lg p-1.5 text-red-600 disabled:opacity-50"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -660,8 +660,8 @@ export default function CollectCashPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-2xl border border-pink-100 bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between border-b border-pink-100 pb-4">
+          <div className="admin-glass-modal w-full max-w-md p-6">
+            <div className="flex items-start justify-between border-b border-white/60 pb-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-pink-600">
                   Cash Collection Receipt
@@ -725,7 +725,7 @@ export default function CollectCashPage() {
               <button
                 type="button"
                 onClick={() => setSelectedTx(null)}
-                className="rounded-xl bg-pink-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-pink-700"
+                className="admin-glass-button px-5 py-2 text-xs font-semibold"
               >
                 Close
               </button>

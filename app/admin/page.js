@@ -226,13 +226,13 @@ export default async function AdminPage() {
   return (
     <section className="min-w-0 flex-1">
       {/* ---------- Header banner ---------- */}
-      <header className="relative mb-6 overflow-hidden rounded-3xl border border-pink-100 bg-gradient-to-br from-pink-50 via-white to-rose-50 p-6 shadow-sm sm:p-8">
+      <header className="admin-glass-card relative mb-6 overflow-hidden p-6 sm:p-8">
         <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-pink-200/40 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-rose-200/30 blur-3xl" />
 
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-white/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-pink-700">
+            <span className="admin-glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-pink-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               Store Overview
             </span>
@@ -247,16 +247,16 @@ export default async function AdminPage() {
             </p>
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-[#7c4a5e] shadow-sm ring-1 ring-pink-100">
+              <span className="admin-glass-pill rounded-full px-3 py-1 text-xs font-medium text-[#7c4a5e]">
                 {today}
               </span>
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-100">
+              <span className="rounded-full bg-emerald-50/80 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200/80 backdrop-blur">
                 Live data
               </span>
             </div>
           </div>
 
-          <div className="flex w-full items-center gap-3 rounded-2xl border border-white bg-white/80 p-3 shadow-sm backdrop-blur sm:w-auto sm:pr-6">
+          <div className="admin-glass-pill flex w-full items-center gap-3 rounded-2xl p-3 sm:w-auto sm:pr-6">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-pink-400 to-rose-500 text-sm font-bold text-white">
               {getInitials(adminProfile.name)}
             </span>
@@ -289,7 +289,7 @@ export default async function AdminPage() {
               return (
                 <article
                   key={stat.title}
-                  className="group relative overflow-hidden rounded-2xl border border-pink-100 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-pink-100"
+                  className="admin-glass-card group relative overflow-hidden p-5 transition duration-300 hover:-translate-y-1"
                 >
                   <div
                     className={`pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-30 blur-2xl transition group-hover:opacity-60 ${stat.glow}`}
@@ -318,7 +318,7 @@ export default async function AdminPage() {
           </div>
 
           {/* ---------- Revenue trend ---------- */}
-          <section className="mb-6 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+          <section className="admin-glass-card mb-6 p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-[#831843]">
@@ -328,7 +328,7 @@ export default async function AdminPage() {
                   Last 14 days of orders.
                 </p>
               </div>
-              <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-700 ring-1 ring-pink-100">
+              <span className="admin-glass-pill rounded-full px-3 py-1 text-xs font-semibold text-pink-700">
                 {formatCurrency(
                   revenueTrendData.reduce((sum, item) => sum + item.revenue, 0),
                   currency
@@ -343,7 +343,7 @@ export default async function AdminPage() {
 
           {/* ---------- Category charts ---------- */}
           <div className="mb-6 grid gap-4 lg:grid-cols-2">
-            <section className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+            <section className="admin-glass-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold text-[#831843]">
@@ -353,7 +353,7 @@ export default async function AdminPage() {
                     Calculated from all orders.
                   </p>
                 </div>
-                <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-700 ring-1 ring-pink-100">
+                <span className="admin-glass-pill rounded-full px-3 py-1 text-xs font-semibold text-pink-700">
                   {revenueByCategory.length} categories
                 </span>
               </div>
@@ -373,7 +373,7 @@ export default async function AdminPage() {
               )}
             </section>
 
-            <section className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+            <section className="admin-glass-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold text-[#831843]">
@@ -383,7 +383,7 @@ export default async function AdminPage() {
                     How your catalog is distributed.
                   </p>
                 </div>
-                <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700 ring-1 ring-rose-100">
+                <span className="admin-glass-pill rounded-full px-3 py-1 text-xs font-semibold text-rose-700">
                   {products.length} items
                 </span>
               </div>
@@ -401,16 +401,16 @@ export default async function AdminPage() {
           </div>
 
           {/* ---------- Recent orders ---------- */}
-          <section className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
+          <section className="admin-glass-card overflow-hidden">
             {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-pink-100 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/60 p-5">
               <div>
                 <h2 className="text-lg font-bold text-[#831843]">
                   Recent Orders
                 </h2>
                 <p className="mt-1 text-sm text-[#9d6b82]">Latest 5 orders</p>
               </div>
-              <span className="rounded-full bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-700 ring-1 ring-pink-100">
+              <span className="admin-glass-pill rounded-full px-3 py-1 text-xs font-semibold text-pink-700">
                 {recentOrders.length} orders
               </span>
             </div>
@@ -432,7 +432,7 @@ export default async function AdminPage() {
         </>
       )}
 
-      <footer className="mt-8 border-t border-pink-100 pt-5 text-center">
+      <footer className="mt-8 border-t border-white/60 pt-5 text-center">
         <p className="text-sm font-medium text-[#831843]">
           Storelo — Simplifying Your Store Management
         </p>

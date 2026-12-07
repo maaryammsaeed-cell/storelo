@@ -12,7 +12,6 @@ import {
   CreditCard,
   ChevronDown,
   RotateCcw,
-  Search,
   X,
   MapPin,
   ExternalLink,
@@ -36,7 +35,7 @@ const STATUS_CONFIG = {
   Processing: {
     label: "Processing",
     badge: "bg-amber-50 text-amber-800 border-amber-200/80",
-    dot: "bg-amber-500 animate-pulse",
+    dot: "bg-amber-500",
     Icon: Clock,
     banner: "Your order is confirmed and currently being prepared for dispatch.",
   },
@@ -105,9 +104,6 @@ function OrderTracker({ status, dateLabel }) {
       <div className="mb-3 flex items-center justify-between">
         <span className="text-xs font-semibold text-[#1f2119]">
           Delivery Progress
-        </span>
-        <span className="text-[11px] text-[#8b8679]">
-          Status updated recently
         </span>
       </div>
 
@@ -191,7 +187,6 @@ export default function OrdersList({ orders = [] }) {
 
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("newest");
-  const [search, setSearch] = useState("");
 
   const [openIds, setOpenIds] = useState(() => new Set());
   const [trackIds, setTrackIds] = useState(() => new Set());
@@ -205,14 +200,7 @@ export default function OrdersList({ orders = [] }) {
   // Cancel Confirmation Modal State
   const [cancelModalOrder, setCancelModalOrder] = useState(null);
 
-  // Counts by filter
-  const filterCounts = useMemo(() => {
-    const counts = { all: orders.length };
-    for (const o of orders) {
-      counts[o.status] = (counts[o.status] || 0) + 1;
-    }
-    return counts;
-  }, [orders]);
+  
 
   // Filtered and Sorted Orders
   const visible = useMemo(() => {
@@ -221,18 +209,6 @@ export default function OrdersList({ orders = [] }) {
     // Status filter
     if (filter !== "all") {
       list = list.filter((order) => order.status === filter);
-    }
-
-    // Search query
-    if (search.trim()) {
-      const q = search.toLowerCase().trim();
-      list = list.filter((order) => {
-        const matchNumber = order.orderNumber?.toLowerCase().includes(q);
-        const matchItems = order.items?.some((item) =>
-          item.title?.toLowerCase().includes(q)
-        );
-        return matchNumber || matchItems;
-      });
     }
 
     // Sort
@@ -251,7 +227,7 @@ export default function OrdersList({ orders = [] }) {
       }
       return 0;
     });
-  }, [orders, filter, search, sort]);
+  }, [orders, filter, sort]);
 
   // Toggle order details drawer
   function toggleDetails(id) {
@@ -310,14 +286,14 @@ export default function OrdersList({ orders = [] }) {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.message || "Order cancel nahi ho saka.");
+        throw new Error(data.message || "Could not cancel the order.");
       }
 
       setCancelModalOrder(null);
       setSuccessMsg(`Order #${order.orderNumber} has been successfully cancelled.`);
       router.refresh();
     } catch (err) {
-      setError(err.message || "Order cancel nahi ho saka.");
+      setError(err.message || "Could not cancel the order.");
     } finally {
       setBusyId("");
     }
@@ -356,7 +332,7 @@ export default function OrdersList({ orders = [] }) {
   // Overall zero orders state
   if (orders.length === 0) {
     return (
-      <div className="rounded-2xl border border-[#e7e3da] bg-white px-6 py-16 text-center shadow-xs">
+      <div className="rounded-2xl border border-[#e7e3da] bg-white px-6 py-16 text-center">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#fde5ed] text-[#bc6e83]">
           <ShoppingBag className="h-8 w-8" strokeWidth={1.6} />
         </div>
@@ -379,80 +355,49 @@ export default function OrdersList({ orders = [] }) {
 
   return (
     <div className="space-y-6">
-      {/* Search, Filter Pills & Sort Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#e7e3da] bg-white p-3 sm:p-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          {/* Search box */}
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9e998d]" />
-            <input
-              type="text"
-              placeholder="Search by order # or product name..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-[#e2ddd3] bg-[#faf8f5] py-2 pl-9 pr-9 text-xs text-[#1f2119] placeholder:text-[#a09b8f] focus:border-[#b96d82] focus:bg-white focus:outline-none"
-            />
-            {search ? (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9e998d] hover:text-[#1f2119]"
-                aria-label="Clear search"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            ) : null}
-          </div>
-
-          {/* Sort dropdown */}
-          <div className="flex items-center gap-2">
-            <div className="relative w-full sm:w-auto">
-              <ArrowUpDown className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9e998d]" />
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-[#e2ddd3] bg-[#faf8f5] py-2 pl-8 pr-8 text-xs font-medium text-[#4a473e] focus:border-[#b96d82] focus:bg-white focus:outline-none sm:w-[150px]"
-              >
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
-                <option value="highest">Highest Amount</option>
-                <option value="lowest">Lowest Amount</option>
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9e998d]" />
-            </div>
-          </div>
-        </div>
-
-        {/* Filter Pills */}
-        <div className="flex gap-1.5 overflow-x-auto pt-1 sm:flex-wrap sm:overflow-visible">
+      {/* Filter Tabs + Sort */}
+      <div className="flex flex-col gap-3 border-b border-[#ece7df] sm:flex-row sm:items-end sm:justify-between">
+        {/* Filter Tabs */}
+        <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {FILTERS.map((item) => {
             const active = filter === item.key;
-            const count = filterCounts[item.key] || 0;
 
             return (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => setFilter(item.key)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-all ${
+                className={`relative shrink-0 whitespace-nowrap px-3.5 pb-2.5 pt-1 text-xs font-medium transition-colors ${
                   active
-                    ? "bg-[#3c3e2d] text-white shadow-xs"
-                    : "bg-[#faf8f5] text-[#6b675e] hover:bg-[#f2eee6] hover:text-[#1f2119]"
+                    ? "text-[#1f2119]"
+                    : "text-[#8b8679] hover:text-[#1f2119]"
                 }`}
               >
-                <span>{item.label}</span>
+                {item.label}
                 <span
-                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold ${
-                    active
-                      ? "bg-white/25 text-white"
-                      : "bg-[#e8e2d5] text-[#555248]"
+                  className={`absolute inset-x-2 bottom-0 h-[2px] rounded-full transition-all ${
+                    active ? "bg-[#b96d82]" : "bg-transparent"
                   }`}
-                >
-                  {count}
-                </span>
+                />
               </button>
             );
           })}
+        </div>
+
+        {/* Sort dropdown */}
+        <div className="relative w-full sm:w-auto">
+          <ArrowUpDown className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9e998d]" />
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="w-full appearance-none rounded-xl border border-[#e2ddd3] bg-white py-2 pl-8 pr-8 text-xs font-medium text-[#4a473e] focus:border-[#b96d82] focus:outline-none sm:w-[150px]"
+          >
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="highest">Highest Amount</option>
+            <option value="lowest">Lowest Amount</option>
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9e998d]" />
         </div>
       </div>
 
@@ -516,7 +461,7 @@ export default function OrdersList({ orders = [] }) {
           return (
             <div
               key={order.id}
-              className="overflow-hidden rounded-2xl border border-[#e7e3da] bg-white shadow-xs transition-shadow duration-200 hover:shadow-md"
+              className="overflow-hidden rounded-2xl border border-[#e7e3da] bg-white transition-colors duration-200 hover:border-[#d8d1c5]"
             >
               {/* Order Card Header */}
               <div className="border-b border-[#f0ede6] bg-[#faf8f5]/60 px-4 py-3.5 sm:px-6">
@@ -816,29 +761,24 @@ export default function OrdersList({ orders = [] }) {
         })}
       </div>
 
-      {/* Zero results for search / filter */}
+      {/* Zero results for filter */}
       {visible.length === 0 ? (
-        <div className="rounded-2xl border border-[#e7e3da] bg-white px-6 py-12 text-center shadow-xs">
+        <div className="rounded-2xl border border-[#e7e3da] bg-white px-6 py-12 text-center">
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#f4f1ea] text-[#8b8679]">
-            <Search className="h-6 w-6" strokeWidth={1.5} />
+            <Package className="h-6 w-6" strokeWidth={1.5} />
           </div>
           <h3 className="mt-3 font-semibold text-[#1f2119]">
-            No matching orders
+            No orders found
           </h3>
           <p className="mx-auto mt-1 max-w-sm text-xs text-[#8b8679]">
-            {search
-              ? `We couldn't find any orders matching "${search}".`
-              : "No orders found in this category."}
+            There are no orders in this category yet.
           </p>
           <button
             type="button"
-            onClick={() => {
-              setFilter("all");
-              setSearch("");
-            }}
+            onClick={() => setFilter("all")}
             className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-[#d6cfc2] bg-white px-4 py-2 text-xs font-medium text-[#1f2119] transition hover:bg-[#faf8f5]"
           >
-            Clear Filters
+            View All Orders
           </button>
         </div>
       ) : (

@@ -151,7 +151,7 @@ export default function SubscribedMailsPage() {
             type="button"
             onClick={handleCopyAll}
             disabled={!filtered.length}
-            className="flex items-center gap-1.5 rounded-xl border border-pink-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50 disabled:opacity-50"
+            className="admin-glass-pill flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#831843] disabled:opacity-50"
           >
             {copied ? (
               <>
@@ -170,7 +170,7 @@ export default function SubscribedMailsPage() {
             type="button"
             onClick={refreshSubscribers}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-xl border border-pink-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50 disabled:opacity-50"
+            className="admin-glass-pill flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#831843] disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -183,7 +183,7 @@ export default function SubscribedMailsPage() {
         {stats.map((stat) => (
           <article
             key={stat.label}
-            className={`rounded-2xl border bg-white p-5 shadow-sm ${stat.cls}`}
+            className="admin-glass-card p-5"
           >
             <p className="text-xs font-semibold uppercase tracking-wider text-[#7c4a5e]">
               {stat.label}
@@ -200,7 +200,7 @@ export default function SubscribedMailsPage() {
       </div>
 
       {/* Search */}
-      <div className="mb-6 rounded-2xl border border-pink-100 bg-white p-4 shadow-sm">
+      <div className="admin-glass-card mb-6 p-4">
         <div className="relative">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9d6b82]" />
           <input
@@ -208,7 +208,7 @@ export default function SubscribedMailsPage() {
             placeholder="Search subscribed email address..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-pink-100 bg-[#fdf2f8]/40 py-2.5 pl-10 pr-4 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:bg-white focus:ring-2 focus:ring-pink-100"
+            className="admin-glass-input w-full py-2.5 pl-10 pr-4 text-sm text-[#3f1d2e] outline-none"
           />
         </div>
       </div>
@@ -225,12 +225,12 @@ export default function SubscribedMailsPage() {
           {[...Array(5)].map((_, i) => (
             <div
               key={i}
-              className="h-14 animate-pulse rounded-2xl border border-pink-100 bg-white/80"
+              className="admin-glass-card h-14 animate-pulse"
             />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-pink-100 bg-white px-6 py-16 text-center shadow-sm">
+        <div className="admin-glass-card px-6 py-16 text-center">
           <Mail className="mx-auto h-10 w-10 text-pink-300" />
           <h2 className="mt-3 font-playfair text-xl text-[#831843]">
             No Subscribed Emails Yet
@@ -240,10 +240,10 @@ export default function SubscribedMailsPage() {
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
+        <div className="admin-glass-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[600px] text-left text-sm">
-              <thead className="border-b border-pink-100 bg-[#fdf2f8]/70 text-xs uppercase tracking-wider text-[#7c4a5e]">
+              <thead className="border-b border-white/60 bg-white/40 text-xs uppercase tracking-wider text-[#7c4a5e]">
                 <tr>
                   <th className="px-5 py-3.5 font-semibold">#</th>
                   <th className="px-5 py-3.5 font-semibold">Email Address</th>
@@ -253,9 +253,9 @@ export default function SubscribedMailsPage() {
                   <th className="px-5 py-3.5 text-right font-semibold">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pink-50">
+              <tbody className="divide-y divide-white/50">
                 {filtered.map((item, idx) => (
-                  <tr key={item.id} className="transition hover:bg-pink-50/30">
+                  <tr key={item.id} className="transition hover:bg-white/35">
                     <td className="px-5 py-3.5 text-xs text-[#9d6b82]">
                       {idx + 1}
                     </td>
@@ -284,7 +284,7 @@ export default function SubscribedMailsPage() {
                         onClick={() => handleDelete(item.id)}
                         disabled={deletingId === item.id}
                         aria-label={`Remove ${item.email}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-red-100 px-2.5 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                        className="admin-glass-pill inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-red-600 disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Remove

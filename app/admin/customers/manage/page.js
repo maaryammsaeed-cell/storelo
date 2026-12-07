@@ -20,7 +20,7 @@ const EMPTY_FORM = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-pink-100 bg-white px-3 py-2 text-sm text-[#3f1d2e] outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100";
+  "admin-glass-input w-full px-3.5 py-2.5 text-sm text-[#3f1d2e] outline-none";
 
 export default function ManageCustomersPage() {
 
@@ -205,14 +205,14 @@ export default function ManageCustomersPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/admin/customers"
-            className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-semibold text-[#831843] shadow-sm transition hover:bg-pink-50"
+            className="admin-glass-pill px-4 py-2 text-sm font-semibold text-[#831843]"
           >
             View Directory
           </Link>
           <button
             type="button"
             onClick={openAddForm}
-            className="rounded-xl bg-pink-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700"
+            className="admin-glass-button px-4 py-2 text-sm font-medium"
           >
             + Add Customer
           </button>
@@ -235,7 +235,7 @@ export default function ManageCustomersPage() {
       {formOpen && (
         <form
           onSubmit={handleSubmit}
-          className="mb-6 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm"
+          className="admin-glass-card mb-6 p-6"
         >
           <h2 className="mb-4 font-playfair text-xl text-[#831843]">
             {editingId ? "Edit Customer Details" : "New Customer"}
@@ -394,14 +394,14 @@ export default function ManageCustomersPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-pink-600 px-5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-pink-700 disabled:opacity-50"
+              className="admin-glass-button px-5 py-2 text-sm font-medium disabled:opacity-50"
             >
               {saving ? "Saving..." : editingId ? "Update Customer" : "Save Customer"}
             </button>
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-xl border border-pink-200 bg-white px-5 py-2 text-sm font-medium text-[#831843] transition hover:bg-pink-50"
+              className="admin-glass-pill px-5 py-2 text-sm font-medium text-[#831843]"
             >
               Cancel
             </button>
@@ -411,21 +411,21 @@ export default function ManageCustomersPage() {
 
       {/* Customer List */}
       {loading ? (
-        <div className="animate-pulse rounded-2xl border border-pink-100 bg-white p-6 shadow-sm">
-          <div className="h-5 w-40 rounded bg-pink-100" />
-          <div className="mt-4 h-10 rounded bg-pink-50" />
-          <div className="mt-3 h-10 rounded bg-pink-50" />
+        <div className="admin-glass-card animate-pulse p-6">
+          <div className="h-5 w-40 rounded bg-white/50" />
+          <div className="mt-4 h-10 rounded-xl bg-white/40" />
+          <div className="mt-3 h-10 rounded-xl bg-white/40" />
         </div>
       ) : customers.length === 0 ? (
-        <div className="rounded-2xl border border-pink-100 bg-white p-12 text-center shadow-sm">
+        <div className="admin-glass-card p-12 text-center">
           <p className="text-lg font-medium text-[#831843]">No customers found</p>
           <p className="mt-1 text-sm text-[#9d6b82]">
             Click &quot;+ Add Customer&quot; above to create your first customer.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-pink-100 px-4 py-3">
+        <div className="admin-glass-card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-white/60 px-5 py-3.5">
             <p className="text-sm font-semibold text-[#831843]">
               {customers.length} registered customers
             </p>
@@ -434,7 +434,7 @@ export default function ManageCustomersPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-pink-600 text-white">
+              <thead className="border-b border-white/60 bg-white/40 text-xs font-semibold uppercase tracking-wider text-[#831843]">
                 <tr>
                   <th className="px-4 py-3 font-medium">Customer</th>
                   <th className="px-4 py-3 font-medium">Contact</th>
@@ -454,7 +454,7 @@ export default function ManageCustomersPage() {
                   return (
                     <tr
                       key={cust.id}
-                      className="border-b border-pink-100 odd:bg-pink-50/30 hover:bg-pink-50/70"
+                      className="border-b border-white/50 last:border-0 transition hover:bg-white/35"
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
@@ -505,14 +505,14 @@ export default function ManageCustomersPage() {
                           <button
                             type="button"
                             onClick={() => openEditForm(cust)}
-                            className="rounded-lg border border-pink-200 px-3 py-1 text-xs font-medium text-[#831843] transition hover:bg-pink-50"
+                            className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-[#831843]"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(cust)}
-                            className="rounded-lg border border-rose-200 px-3 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
+                            className="admin-glass-pill rounded-lg px-3 py-1 text-xs font-medium text-rose-600"
                           >
                             Delete
                           </button>
