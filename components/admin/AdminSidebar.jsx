@@ -268,6 +268,19 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
   // Track which submenus are open
   const [openMenus, setOpenMenus] = useState({});
 
+  // Mobile: sidebar menu open/close
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Mobile menu khula ho to background scroll lock
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [mobileOpen]);
+
   // Automatically expand the submenu corresponding to current route
   useEffect(() => {
     navItems.forEach((item) => {
@@ -368,17 +381,62 @@ export default function AdminSidebar({ email, storeName = "Storelo" }) {
 
   return (
   <aside className="admin-glass-sidebar no-print w-full shrink-0 md:sticky md:top-4 md:my-4 md:ml-4 md:flex md:h-[calc(100vh-2rem)] md:w-64 md:flex-col md:overflow-y-auto md:rounded-[26px]">
-      <div className="px-6 py-6">
-        <p className="text-[11px] uppercase tracking-[0.35em] text-pink-400">
-          {storeName}
-        </p>
-        <h1 className="mt-2 font-playfair text-2xl text-[#831843]">
-          Admin Panel
-        </h1>
-        <p className="mt-1 truncate text-xs text-[#9d6b82]">{email}</p>
+      <div className="flex items-start justify-between gap-3 px-5 py-4 md:block md:px-6 md:py-6">
+        <div className="min-w-0">
+          <p className="text-[11px] uppercase tracking-[0.35em] text-pink-400">
+            {storeName}
+          </p>
+          <h1 className="mt-2 font-playfair text-2xl text-[#831843]">
+            Admin Panel
+          </h1>
+          <p className="mt-1 truncate text-xs text-[#9d6b82]">{email}</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMobileOpen((value) => !value)}
+          aria-expanded={mobileOpen}
+          aria-controls="admin-mobile-nav"
+          aria-label={mobileOpen ? "Close admin menu" : "Open admin menu"}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/70 text-[#831843] ring-1 ring-white/70 transition hover:bg-white md:hidden"
+        >
+          {mobileOpen ? (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              className="h-5 w-5"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              className="h-5 w-5"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          )}
+        </button>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto px-3 pb-4 md:flex-col md:overflow-visible">
+      <nav
+        id="admin-mobile-nav"
+        onClick={(event) => {
+          if (event.target.closest("a")) setMobileOpen(false);
+        }}
+        className={`${
+          mobileOpen ? "flex" : "hidden"
+        } max-h-[calc(100vh-9rem)] flex-col gap-1 overflow-y-auto px-3 pb-4 md:flex md:max-h-none md:overflow-visible`}
+      >
         {navItems.map((item) => {
           if (item.type === "section") {
             return (

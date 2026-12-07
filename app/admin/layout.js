@@ -25,7 +25,7 @@ export default async function AdminLayout({ children }) {
         storeName={settings.storeName}
       />
 
-      <main className="admin-glass-content relative z-10 min-w-0 flex-1 p-5 sm:p-8">
+      <main className="admin-glass-content relative z-10 w-full min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         {children}
       </main>
     </div>
