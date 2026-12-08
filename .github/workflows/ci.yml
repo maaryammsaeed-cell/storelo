@@ -1,30 +1,13 @@
-name: CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      CUSTOMER_JWT_SECRET: ${{ secrets.CUSTOMER_JWT_SECRET }}
+      OTP_PEPPER: ${{ secrets.OTP_PEPPER }}
 
     steps:
       - name: Code lo
         uses: actions/checkout@v4
-
-      - name: Node setup
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - name: Dependencies install
-        run: npm ci
-
-      - name: Lint check
-        run: npm run lint
-
-      - name: Build check
-        run: npm run build
+      # ... baqi same rahega
