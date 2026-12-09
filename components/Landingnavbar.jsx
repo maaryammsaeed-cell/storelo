@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Search, User } from "lucide-react";
+import CategoryMenu from "@/components/CategoryMenu";
 
 import CartLink from "@/components/CartLink";
 import { WishlistNavLink } from "@/components/WishlistButton";
@@ -8,7 +9,8 @@ export default function Landingnavbar({ storeName = "Storelo", logo = "" }) {
   return (
    <header className="sticky top-0 z-50 bg-white/10 backdrop-blur-xl border-b border-white/20">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-8 px-5 py-3 sm:px-8">
-
+        <div className="flex items-center gap-2">
+ <CategoryMenu />
         {/* Logo — left side */}
         <Link href="/" aria-label={storeName} className="flex items-center gap-3">
           {logo ? (
@@ -25,6 +27,7 @@ export default function Landingnavbar({ storeName = "Storelo", logo = "" }) {
             <span className="text-[#7c6759]">{storeName.slice(-1)}</span>
           </span>
         </Link>
+        </div>
 {/* Search + Cart — right side */}
 <div className="flex items-center gap-1">
   <Link

@@ -38,7 +38,8 @@ function describeError(error) {
 function toPreviewRow(row) {
   // Invalid rows ke liye bhi parsed values dikhao, taake admin ko pata chale
   // file se kya parha gaya (sirf errors dikhana confusing tha).
-  const values = row.product || row.fields || {};
+  // Khali cells default se nahi bharte — jo file mein hai wahi dikhta hai.
+  const values = row.fields || {};
 
   return {
     rowNumber: row.rowNumber,
@@ -221,10 +222,12 @@ export async function POST(request) {
 
   for (let start = 0; start < toUpdate.length; start += INSERT_BATCH_SIZE) {
     const batchRows = toUpdate.slice(start, start + INSERT_BATCH_SIZE);
+    // Existing product update karte waqt sirf bhare hue columns bhejo.
+    // Khali columns purani values ko overwrite nahi karte.
     const operations = batchRows.map((row) => ({
       updateOne: {
         filter: { _id: row.targetId },
-        update: { $set: row.product },
+        update: { $set: row.update },
       },
     }));
 
@@ -235,7 +238,7 @@ export async function POST(request) {
       // Fall back to individual updates so one bad row does not block the batch.
       for (const row of batchRows) {
         try {
-          const updated = await updateProduct(row.targetId, row.product);
+          const updated = await updateProduct(row.targetId, row.update);
           if (!updated) throw new Error("Product not found.");
           summary.updated += 1;
         } catch (error) {

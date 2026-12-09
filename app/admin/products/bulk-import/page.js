@@ -266,6 +266,10 @@ export default function ProductBulkImportPage() {
             Select whether existing titles should be updated or skipped, validate
             the file, correct any errors, and then click Import.
           </li>
+          <li>
+            When updating existing products, <strong>leave a cell empty</strong> to
+            keep its current value. Only the columns you fill in are saved.
+          </li>
         </ol>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -375,7 +379,7 @@ export default function ProductBulkImportPage() {
           </select>
           <p className="mt-1 text-[11px] text-[#9d6b82]">
             Choose &quot;Update the existing product&quot; when re-uploading an
-            exported file after editing it.
+            exported file after editing it. Empty cells keep the current value.
           </p>
         </div>
 

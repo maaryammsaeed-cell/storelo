@@ -62,7 +62,7 @@ export default function NewHero({ banners = [] }) {
   {slide.link ? (
     <Link
       href={slide.link}
-      className="mt-2 rounded-full border border-white/70 px-6 py-2 text-xs uppercase tracking-widest text-white transition hover:bg-white hover:text-black"
+      className="mt-2 rounded-full bg-white px-6 py-2 text-xs uppercase tracking-widest text-[#111111] transition hover:bg-white/90"
     >
       Shop Now
     </Link>
